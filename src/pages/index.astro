@@ -23,12 +23,12 @@ const allPostsByDate = allPosts
 				<span class="inline-block origin-bottom-right animate-wave">👋</span>
 			</h1>
 			<p class="text-lg text-global-text/85 leading-relaxed">
-				I'm <span class="hero-name">Lawson</span> a <span class="font-semibold text-accent-2">full-stack developer &amp; software (prompt) engineer</span>.
+				I'm <span class="hero-name">Lawson</span>, a <span class="font-semibold text-accent-2">full-stack developer and software (<span class="hero-role" data-hero-role>agentic</span>) engineer</span>.
 			</p>
         <p class="mt-3 text-base text-global-text/70 leading-relaxed max-w-prose">
-          I make things for all kinds of spaces and corners around the internet. I build
-          things to make using a computer <span class="hero-accent">less dehumanzing</span>. I do things in the realm of <span class="hero-kw">streaming and niche gaming tools</span>. You can find more
-          info about what I do using the buttons.
+          I write software that pushes current tech to its limits. I'm also the ultimate
+          <span class="hero-accent">UI slop finder and fixer</span>, if that counts as a job. Most of
+          my projects are <span class="hero-kw">streaming and niche gaming tools</span>.
           <span id="hero-arrow" aria-hidden="true">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
@@ -184,6 +184,15 @@ const allPostsByDate = allPosts
 		transition: transform 0.3s ease;
 	}
 
+	/* The rotating word inside "software (…) engineer". */
+	.hero-role {
+		transition: opacity 0.22s ease;
+	}
+
+	.hero-role.is-swapping {
+		opacity: 0;
+	}
+
 	/* Tight, flat list — rows handle their own separators. */
 	.post-list {
 		display: flex;
@@ -256,9 +265,29 @@ const allPostsByDate = allPosts
 		);
 	}
 
+	// Swap the role word between "agentic" (held longer) and "prompt".
+	function rotateHeroRole() {
+		const el = document.querySelector<HTMLElement>("[data-hero-role]");
+		if (!el || el.dataset.rotating === "true") return;
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		el.dataset.rotating = "true";
+		const swap = () => {
+			el.classList.add("is-swapping");
+			window.setTimeout(() => {
+				el.textContent = el.textContent === "agentic" ? "prompt" : "agentic";
+				el.classList.remove("is-swapping");
+				// The word's width changes, which can move the arrow at the end of the bio.
+				pointHeroArrow();
+				window.setTimeout(swap, el.textContent === "agentic" ? 5600 : 2800);
+			}, 220);
+		};
+		window.setTimeout(swap, 5600);
+	}
+
 	reseedHowdyMarker();
 	scheduleHowdyExit();
 	pointHeroArrow();
+	rotateHeroRole();
 	window.addEventListener("resize", pointHeroArrow);
 	document.fonts?.ready.then(pointHeroArrow);
 	// The greeting's collapse shifts the hero text — re-aim once it settles.
@@ -267,5 +296,6 @@ const allPostsByDate = allPosts
 		reseedHowdyMarker();
 		scheduleHowdyExit();
 		pointHeroArrow();
+		rotateHeroRole();
 	});
 </script>

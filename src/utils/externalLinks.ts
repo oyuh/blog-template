@@ -23,9 +23,12 @@ export function enhanceExternalLinks(root: Element | Document) {
 		for (const hidden of content.querySelectorAll("svg, .sr-only, [hidden], [aria-hidden='true']")) {
 			hidden.remove();
 		}
+		// Only links inside a line of text get the arrow. Block and flex links are
+		// cards (repo cards, link previews) where a trailing ↗ wraps onto its own line.
+		const inline = getComputedStyle(link).display === "inline";
 		link.classList.toggle(
 			"external-text-link",
-			Boolean(content.textContent?.trim()) && !link.textContent?.includes("↗"),
+			inline && Boolean(content.textContent?.trim()) && !link.textContent?.includes("↗"),
 		);
 	}
 }
