@@ -5,8 +5,7 @@
 // and at runtime (the settings modal + the comments island subscribe via `SETTINGS_EVENT`).
 //
 //  - spotify:  "enabled" | "disabled"
-//      disabled → the footer logo drops its now-playing effects AND the SpotifyLogo
-//                 island never subscribes, so no requests hit the streaming API
+//      disabled → hides now playing and stops requests to the music API
 //  - comments: "enabled" | "disabled"
 //      disabled → the comments UI (sidebar pop-out, mobile overlay, TOC buttons) is
 //                 removed AND the Comments island never mounts, so no requests fire
@@ -68,7 +67,6 @@ function writeSiteSettings(settings: SiteSettings): void {
 export function applySettingsToDocument(settings: SiteSettings): void {
 	if (typeof document === "undefined") return;
 	const root = document.documentElement;
-	root.classList.toggle("settings-spotify-disabled", settings.spotify === "disabled");
 	root.classList.toggle("settings-comments-disabled", settings.comments === "disabled");
 }
 

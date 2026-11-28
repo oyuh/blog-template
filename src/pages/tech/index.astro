@@ -3,8 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import PostPreview from "@/components/blog/PostPreview.astro";
 import { getAllPosts, getTechnologyUsage } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
-import { getTechIconName, techSlug } from "@/utils/techIcons";
-import { Icon } from "astro-icon/components";
+import { techSlug } from "@/utils/techIcons";
 
 const allPosts = await getAllPosts();
 const postsById = new Map(allPosts.map((post) => [post.id, post]));
@@ -16,7 +15,6 @@ const techGroups = Object.values(usage)
 		name: u.name,
 		slug: techSlug(u.name),
 		count: u.count,
-		icon: getTechIconName(u.name),
 		posts: u.projects
 			.map((p) => postsById.get(p.id))
 			.filter((post): post is CollectionEntry<"post"> => post !== undefined),
@@ -35,27 +33,24 @@ export const prerender = true;
 
 <PageLayout meta={meta}>
 	<div data-pagefind-ignore="all">
-		<div class="mb-10 space-y-3">
+		<header class="list-head">
 			<h1 class="title text-3xl">Tech</h1>
-			<p class="max-w-2xl text-base text-global-text/80 dark:text-global-text/70">
-				The tools and frameworks I build with, and the posts where I actually use them.
-			</p>
-		</div>
+			<p>The tools and frameworks I build with, and the posts where I actually use them.</p>
+		</header>
 		<div class="index-groups">
 			{
-				techGroups.map(({ name, slug, count, icon, posts }) => (
+				techGroups.map(({ name, slug, count, posts }) => (
 					<section aria-label={name}>
 						<div class="index-group__head">
 							<h2 class="index-group__title">
 								<a class="index-group__name" data-astro-prefetch href={`/tech/${slug}/`}>
-									<Icon aria-hidden="true" class="index-group__icon" focusable="false" name={icon} />
-									<span class="hl-hover">{name}</span>
+									{name}
 								</a>
 								<span class="index-group__count">{count}</span>
 							</h2>
 							{count > SHOWN && (
-								<a class="index-group__all underline-hover" data-astro-prefetch href={`/tech/${slug}/`}>
-									View all →
+								<a class="index-group__all" data-astro-prefetch href={`/tech/${slug}/`}>
+									all {count}
 								</a>
 							)}
 						</div>

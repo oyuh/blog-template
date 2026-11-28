@@ -5,9 +5,8 @@ import PostPreview from "@/components/blog/PostPreview.astro";
 import { getAllPosts, getTechnologyUsage, getUniqueTags, groupPostsByYear } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 import { collectionDateSort } from "@/utils/date";
-import { getTechIconName, techSlug } from "@/utils/techIcons";
+import { techSlug } from "@/utils/techIcons";
 import type { GetStaticPaths, Page } from "astro";
-import { Icon } from "astro-icon/components";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const MAX_POSTS_PER_PAGE = 10;
@@ -43,13 +42,13 @@ const meta = {
 const paginationProps = {
 	...(page.url.prev && {
 		prevUrl: {
-			text: "← Previous Page",
+			text: "← newer",
 			url: page.url.prev,
 		},
 	}),
 	...(page.url.next && {
 		nextUrl: {
-			text: "Next Page →",
+			text: "older →",
 			url: page.url.next,
 		},
 	}),
@@ -57,29 +56,28 @@ const paginationProps = {
 
 const groupedByYear = groupPostsByYear(page.data);
 const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
-//post page
 ---
 
 <PageLayout meta={meta}>
-	<div class="mb-8 flex items-center gap-3">
-		<h1 class="title">Posts</h1>
-		<a class="text-accent" href="/rss.xml" target="_blank">
-			<span class="sr-only">RSS feed</span>
-			<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="mdi:rss" />
-		</a>
-	</div>
-	<div class="grid sm:grid-cols-[3fr_1fr] sm:gap-x-8 sm:gap-y-16">
+	<header class="list-head">
+		<h1 class="title text-3xl">Posts</h1>
+		<p>
+			Notes on what I build, newest first. {page.total} so far.
+			<a href="/rss.xml" target="_blank">rss</a>
+		</p>
+	</header>
+	<div class="posts-layout">
 		<div>
 			{
 				descYearKeys.map((yearKey) => (
-					<section aria-labelledby={`year-${yearKey}`}>
-						<h2 id={`year-${yearKey}`} class="title text-lg">
+					<section class="year" aria-labelledby={`year-${yearKey}`}>
+						<h2 id={`year-${yearKey}`} class="year__label">
 							<span class="sr-only">Posts in</span>
 							{yearKey}
 						</h2>
-						<ul class="mt-3 mb-10 text-start">
+						<ul role="list">
 							{groupedByYear[yearKey]?.map((p) => (
-								<li class="w-full">
+								<li>
 									<PostPreview post={p} />
 								</li>
 							))}
@@ -91,74 +89,93 @@ const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 		</div>
 		{
 			(!!uniqueTags.length || !!uniqueTechs.length) && (
-				<aside class="flex flex-col gap-10">
+				<aside class="posts-aside">
 					{!!uniqueTags.length && (
-						<div>
-							<h2 class="title mb-4 flex items-center gap-2 text-lg">
-								Tags
-								<svg
-									aria-hidden="true"
-									class="h-6 w-6"
-									fill="none"
-									stroke="currentColor"
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									stroke-width="1.5"
-									viewBox="0 0 24 24"
-									xmlns="http://www.w3.org/2000/svg"
-								>
-									<path d="M0 0h24v24H0z" fill="none" stroke="none" />
-									<path d="M7.859 6h-2.834a2.025 2.025 0 0 0 -2.025 2.025v2.834c0 .537 .213 1.052 .593 1.432l6.116 6.116a2.025 2.025 0 0 0 2.864 0l2.834 -2.834a2.025 2.025 0 0 0 0 -2.864l-6.117 -6.116a2.025 2.025 0 0 0 -1.431 -.593z" />
-									<path d="M17.573 18.407l2.834 -2.834a2.025 2.025 0 0 0 0 -2.864l-7.117 -7.116" />
-									<path d="M6 9h-.01" />
-								</svg>
-							</h2>
-							<ul class="flex flex-wrap gap-x-3.5 gap-y-2">
+						<section aria-labelledby="aside-tags">
+							<h2 id="aside-tags">tags</h2>
+							<ul class="slash-list" role="list">
 								{uniqueTags.map((tag) => (
 									<li>
-										<a class="text-accent-2" href={`/tags/${tag}/`}>
-											<span class="sr-only">View all posts with the tag</span>
-											<span class="hl-hover"><span aria-hidden="true">#</span>{tag}</span>
+										<a href={`/tags/${tag}/`}>
+											<span class="sr-only">View all posts with the tag</span>#{tag}
 										</a>
 									</li>
 								))}
 							</ul>
-							<span class="mt-4 block sm:text-end">
-								<a class="underline-hover text-sm font-medium text-accent" href="/tags/">
-									View all <span aria-hidden="true">→</span>
-									<span class="sr-only">blog tags</span>
-								</a>
-							</span>
-						</div>
+							<a class="aside-more" href="/tags/">
+								all tags
+							</a>
+						</section>
 					)}
-
 					{!!uniqueTechs.length && (
-						<div>
-							<h2 class="title mb-4 flex items-center gap-2 text-lg">
-								Tech
-								<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="mdi:tools" />
-							</h2>
-							<ul class="flex flex-wrap gap-x-3.5 gap-y-2">
+						<section aria-labelledby="aside-tech">
+							<h2 id="aside-tech">tech</h2>
+							<ul class="slash-list" role="list">
 								{uniqueTechs.map((tech) => (
 									<li>
-										<a class="inline-flex items-center gap-1.5 text-accent-2" href={`/tech/${tech.slug}/`}>
-											<Icon aria-hidden="true" class="h-4 w-4 text-accent" focusable="false" name={getTechIconName(tech.name)} />
+										<a href={`/tech/${tech.slug}/`}>
 											<span class="sr-only">View all posts using</span>
-											<span class="hl-hover">{tech.name}</span>
+											{tech.name}
 										</a>
 									</li>
 								))}
 							</ul>
-							<span class="mt-4 block sm:text-end">
-								<a class="underline-hover text-sm font-medium text-accent" href="/tech/">
-									View all <span aria-hidden="true">→</span>
-									<span class="sr-only">technologies</span>
-								</a>
-							</span>
-						</div>
+							<a class="aside-more" href="/tech/">
+								all tech
+							</a>
+						</section>
 					)}
 				</aside>
 			)
 		}
 	</div>
 </PageLayout>
+
+<style>
+	.posts-layout {
+		display: grid;
+		gap: 3rem clamp(2rem, 6vw, 5rem);
+	}
+
+	@media (min-width: 768px) {
+		.posts-layout {
+			grid-template-columns: minmax(0, 1fr) 14rem;
+		}
+	}
+
+	/* The year sits in a muted gutter beside its posts. */
+	.year {
+		display: grid;
+		margin-bottom: 1.75rem;
+	}
+
+	@media (min-width: 640px) {
+		.year {
+			grid-template-columns: 6ch minmax(0, 1fr);
+			column-gap: 1.5rem;
+		}
+	}
+
+	.year__label {
+		padding-block: 0.45rem;
+		color: var(--color-muted-text);
+		font-size: 0.8125rem;
+		font-weight: 400;
+		line-height: 1.85;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.posts-aside {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		font-size: 0.875rem;
+	}
+
+	.posts-aside h2 {
+		margin-bottom: 0.4rem;
+		color: var(--color-muted-text);
+		font-size: inherit;
+		font-weight: 400;
+	}
+</style>

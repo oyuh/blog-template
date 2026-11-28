@@ -13,17 +13,30 @@ const { nextUrl, prevUrl } = Astro.props;
 	(prevUrl || nextUrl) && (
 		<nav class="mt-8 flex items-center gap-x-4">
 			{prevUrl && (
-				<a class="me-auto py-2 font-medium" data-astro-prefetch href={prevUrl.url}>
+				<a class="me-auto py-2 text-muted-text" data-astro-prefetch href={prevUrl.url}>
 					{prevUrl.srLabel && <span class="sr-only">{prevUrl.srLabel}</span>}
-					<span class="hl-hover">{prevUrl.text ? prevUrl.text : "Previous"}</span>
+					<span class="paginator__text">{prevUrl.text ? prevUrl.text : "newer"}</span>
 				</a>
 			)}
 			{nextUrl && (
-				<a class="ms-auto py-2 font-medium" data-astro-prefetch href={nextUrl.url}>
+				<a class="ms-auto py-2 text-muted-text" data-astro-prefetch href={nextUrl.url}>
 					{nextUrl.srLabel && <span class="sr-only">{nextUrl.srLabel}</span>}
-					<span class="hl-hover">{nextUrl.text ? nextUrl.text : "Next"}</span>
+					<span class="paginator__text">{nextUrl.text ? nextUrl.text : "older"}</span>
 				</a>
 			)}
 		</nav>
 	)
 }
+
+<style>
+	.paginator__text {
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+		text-underline-offset: 5px;
+	}
+
+	a:hover .paginator__text {
+		text-decoration-color: var(--color-nav-accent);
+	}
+</style>

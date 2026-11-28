@@ -920,7 +920,7 @@ onBeforeUnmount(() => {
 	z-index: 200;
 	display: flex;
 	flex-direction: column;
-	font-family: "Geist Mono Variable", ui-monospace, monospace;
+	font-family: var(--font-mono);
 	background: linear-gradient(
 		180deg,
 		var(--color-global-bg) 0%,
@@ -1168,7 +1168,7 @@ onBeforeUnmount(() => {
 	overflow-y: auto;
 	padding: 1rem;
 	text-align: center;
-	font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+	font-family: var(--font-mono);
 }
 
 .ti__panel-reason {
@@ -1195,7 +1195,7 @@ onBeforeUnmount(() => {
 }
 
 .ti__panel-num {
-	font-family: "Geist Mono Variable", ui-monospace, monospace;
+	font-family: var(--font-mono);
 	font-size: clamp(1.9rem, 6vw, 3.6rem);
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;

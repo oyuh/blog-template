@@ -900,13 +900,13 @@ provide(commentsCtxKey, ctx);
 			aria-label="Comments"
 		>
 			<div class="flex items-center justify-between border-b border-global-text/10 px-4 py-2">
-				<h2 class="flex items-baseline gap-2 text-base font-semibold text-accent-2">
-					Comments
+				<h2 class="flex items-baseline gap-2 font-mono text-[0.8125rem] font-normal text-muted-text">
+					comments
 					<span v-if="!loading" class="text-sm font-normal tabular-nums text-global-text/50">{{ count }}</span>
 				</h2>
 				<button
 					type="button"
-					class="-mr-2 inline-flex h-11 w-11 items-center justify-center text-global-text/70 transition-colors hover:text-accent"
+					class="-mr-2 inline-flex h-11 w-11 items-center justify-center text-muted-text transition-colors hover:text-global-text"
 					aria-label="Close comments"
 					@click="closeCommentsMobile"
 				>
@@ -937,13 +937,13 @@ provide(commentsCtxKey, ctx);
 			@click="dockOpen = !dockOpen"
 		>
 			<span class="flex items-baseline gap-2">
-				<span class="text-xs font-bold uppercase tracking-[0.08em] text-global-text/55 group-hover:underline">Comments</span>
+				<span class="text-[0.8125rem] text-muted-text underline-offset-[0.3em] group-hover:underline">comments</span>
 				<span v-if="!loading" class="text-xs tabular-nums text-global-text/45">{{ count }}</span>
 			</span>
 			<Icon
 				icon="mdi:chevron-down"
 				:class="[
-					'h-4 w-4 flex-shrink-0 text-global-text/55 transition-[transform,color] duration-200 group-hover:text-accent',
+					'h-4 w-4 flex-shrink-0 text-global-text/55 transition-[transform,color] duration-200 group-hover:text-global-text',
 					{ 'rotate-180': dockOpen },
 				]"
 			/>

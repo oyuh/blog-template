@@ -17,22 +17,22 @@ const toc = generateToc(headings);
       <!-- Mobile TOC Button - matches site theme -->
       <button
         id="mobile-toc-btn"
-        class="flex items-center gap-2 px-4 py-3 min-h-[48px] bg-global-bg border border-global-text/15 text-global-text rounded-md transition-colors duration-200 hover:text-accent hover:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/50 touch-manipulation"
+        class="flex items-center gap-2.5 px-3.5 py-2 min-h-[48px] bg-global-bg border border-global-text/15 text-global-text rounded-sm font-mono transition-colors duration-200 hover:border-global-text/30 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nav-accent touch-manipulation"
         aria-label="Open table of contents"
         title="Table of Contents"
       >
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+        <svg class="w-4 h-4 flex-shrink-0 text-muted-text" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
         </svg>
         <div class="flex flex-col items-start">
-          <span class="text-sm font-medium leading-tight">Contents</span>
-          <span id="toc-progress" class="text-xs text-global-text/70 leading-tight">0/0</span>
+          <span class="text-[0.8125rem] leading-tight">contents</span>
+          <span id="toc-progress" class="text-xs text-muted-text leading-tight tabular-nums">0/0</span>
         </div>
       </button>
 
       <button
         id="mobile-comments-btn"
-        class="flex items-center justify-center min-h-[48px] min-w-[48px] bg-global-bg border border-global-text/15 text-global-text rounded-md transition-colors duration-200 hover:text-accent hover:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/50 touch-manipulation"
+        class="flex items-center justify-center min-h-[48px] min-w-[48px] bg-global-bg border border-global-text/15 text-muted-text rounded-sm transition-colors duration-200 hover:text-global-text hover:border-global-text/30 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nav-accent touch-manipulation"
         aria-label="Open comments"
         title="Comments"
         type="button"
@@ -46,7 +46,7 @@ const toc = generateToc(headings);
     <!-- Mobile TOC Modal -->
     <div
       id="mobile-toc-modal"
-      class="fixed inset-0 bg-global-bg/70 z-50 lg:hidden opacity-0 pointer-events-none transition-all duration-300"
+      class="fixed inset-0 bg-global-bg/80 z-50 lg:hidden opacity-0 pointer-events-none transition-all duration-300"
       role="dialog"
       aria-modal="true"
       aria-labelledby="mobile-toc-title"
@@ -54,14 +54,14 @@ const toc = generateToc(headings);
       <!-- Modal Content -->
       <div
         id="mobile-toc-content"
-        class="fixed bottom-0 left-0 right-0 bg-global-bg border-t border-global-text/15 rounded-t-lg transform translate-y-full transition-transform duration-300 max-h-[70vh] overflow-hidden safe-area-padding-bottom"
+        class="fixed bottom-0 left-0 right-0 bg-global-bg border-t border-global-text/15 transform translate-y-full transition-transform duration-300 max-h-[70vh] overflow-hidden safe-area-padding-bottom"
       >
         <!-- Header -->
         <div class="flex items-center justify-between px-4 py-3 border-b border-global-text/10">
-          <h2 id="mobile-toc-title" class="text-base font-medium text-accent-2">Contents</h2>
+          <h2 id="mobile-toc-title" class="font-mono text-[0.8125rem] font-normal text-muted-text">contents</h2>
           <button
             id="mobile-toc-close"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-global-text hover:text-accent hover:bg-accent/5 transition-colors"
+            class="-mr-2 inline-flex h-11 w-11 items-center justify-center text-muted-text hover:text-global-text transition-colors"
             aria-label="Close table of contents"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -393,11 +393,11 @@ const toc = generateToc(headings);
   }
 
   #mobile-toc-content ::-webkit-scrollbar-thumb {
-    background: rgb(156 163 175 / 0.5);
+    background: var(--panel-rule-strong);
     border-radius: 2px;
   }
 
   #mobile-toc-content ::-webkit-scrollbar-thumb:hover {
-    background: rgb(156 163 175 / 0.7);
+    background: var(--color-muted-text);
   }
 </style>

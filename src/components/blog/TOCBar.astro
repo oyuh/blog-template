@@ -26,7 +26,7 @@ const toc = generateToc(headings);
         aria-controls="toc-nav"
         title="Hide"
       >
-        <span class="toc-dock__title">Content</span>
+        <span class="toc-dock__title">contents</span>
         <span class="toc-dock__toggle" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 9l6 6 6-6" />
@@ -208,7 +208,7 @@ const toc = generateToc(headings);
    * no card / shadow / blur. Hideable via the header chevron.
    */
   .toc-dock {
-    border-left: 2px solid color-mix(in srgb, var(--color-global-text) 14%, transparent);
+    border-left: 1px solid var(--panel-rule);
     padding-left: 1rem;
   }
 
@@ -228,11 +228,9 @@ const toc = generateToc(headings);
   }
 
   .toc-dock__title {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--color-global-text) 55%, transparent);
+    font-size: 0.8125rem;
+    color: var(--color-muted-text);
+    text-underline-offset: 0.3em;
   }
 
   .toc-dock__toggle {
@@ -242,7 +240,7 @@ const toc = generateToc(headings);
     height: 1.5rem;
     width: 1.5rem;
     border-radius: 0.375rem;
-    color: color-mix(in srgb, var(--color-global-text) 55%, transparent);
+    color: var(--color-muted-text);
     cursor: pointer;
     transition: color 0.18s ease;
   }
@@ -255,7 +253,7 @@ const toc = generateToc(headings);
 
   @media (hover: hover) {
     .toc-dock__head:hover .toc-dock__toggle {
-      color: var(--color-accent);
+      color: var(--color-global-text);
     }
     .toc-dock__head:hover .toc-dock__title {
       text-decoration: underline;
@@ -294,7 +292,7 @@ const toc = generateToc(headings);
    * collapse the dock so we never show an empty bordered box.
    */
   .comments-dock {
-    border-left: 2px solid color-mix(in srgb, var(--color-global-text) 14%, transparent);
+    border-left: 1px solid var(--panel-rule);
     padding-left: 1rem;
   }
 
@@ -365,7 +363,7 @@ const toc = generateToc(headings);
       width: clamp(13rem, 16.5rem, calc(50vw - 34.5rem));
       max-height: calc(100vh - var(--header-clearance, 72px) - 1.5rem);
       border-left: 0;
-      border-right: 2px solid color-mix(in srgb, var(--color-global-text) 14%, transparent);
+      border-right: 1px solid var(--panel-rule);
       padding-left: 0;
       padding-right: 1rem;
     }

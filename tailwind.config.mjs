@@ -9,20 +9,6 @@ const config = {
 	],
 	theme: {
 		extend: {
-			fontFamily: {
-				sans: ["Geist", "system-ui", "sans-serif"],
-				mono: [
-					"Geist Mono",
-					"ui-monospace",
-					"SFMono-Regular",
-					"Menlo",
-					"Monaco",
-					"Consolas",
-					'"Liberation Mono"',
-					'"Courier New"',
-					"monospace",
-				],
-			},
 			animation: {
 				"spin-slow": "spin 8s linear infinite",
 			},

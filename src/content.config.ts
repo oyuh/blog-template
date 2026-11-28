@@ -50,15 +50,4 @@ const post = defineCollection({
 		}),
 });
 
-const note = defineCollection({
-	loader: glob({ base: "./src/content/note", pattern: "**/*.{md,mdx}" }),
-	schema: baseSchema.extend({
-		description: z.string().optional(),
-		publishDate: z
-			.string()
-			.datetime({ offset: true }) // Accepts ISO 8601 with offsets, such as "2024-01-01T00:00:00Z" or "2024-01-01T00:00:00+02:00".
-			.transform((val) => new Date(val)),
-	}),
-});
-
-export const collections = { post, note };
+export const collections = { post };

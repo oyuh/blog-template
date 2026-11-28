@@ -1,301 +1,109 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import HeroSocials from "@/components/HeroSocials.astro";
-import PostPreview from "@/components/blog/PostPreview.astro";
-import { getAllPosts } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
-import { collectionDateSort } from "@/utils/date";
 
-// Posts
-const MAX_POSTS = 5;
-const allPosts = await getAllPosts();
-const publicPostCount = allPosts.filter((p) => !p.data.draft).length;
-const allPostsByDate = allPosts
-	.sort(collectionDateSort)
-	.slice(0, MAX_POSTS) as CollectionEntry<"post">[];
+// The old L logo (public/logo-l.svg), rendered once as ASCII and kept as a faint
+// mark in the corner of the sky now that the favicon is a plain square.
+import L_MARK from "@/assets/l-mark.txt?raw";
 ---
 
-<PageLayout meta={{ title: "Home" }} centerMain>
-	<section class="hero">
-		<div class="hero__text">
-			<h1 id="hero-howdy" class="text-3xl md:text-4xl font-bold text-accent-2 leading-tight">
-				<span class="howdy-word">Howdy!</span>
-				<span class="inline-block origin-bottom-right animate-wave">👋</span>
-			</h1>
-			<p class="text-lg text-global-text/85 leading-relaxed">
-				I'm <span class="hero-name">Lawson</span>, a <span class="font-semibold text-accent-2">full-stack developer and software (<span class="hero-role" data-hero-role>agentic</span>) engineer</span>.
-			</p>
-        <p class="mt-3 text-base text-global-text/70 leading-relaxed max-w-prose">
-          I write software that pushes current tech to its limits. I'm also the ultimate
-          <span class="hero-accent">UI slop finder and fixer</span>, if that counts as a job. Most of
-          my projects are <span class="hero-kw">streaming and niche gaming tools</span>.
-          <span id="hero-arrow" aria-hidden="true">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
-          </span>
-        </p>
-		</div>
-		<div class="hero__art">
+<PageLayout meta={{ title: "Home" }} showFooter={false} bottomContent>
+	<section class="hero" aria-labelledby="hero-name">
+		<div class="hero__inner">
 			<HeroSocials />
+			<h1 id="hero-name">Howdy, I'm <span class="hero__name">Lawson</span>.</h1>
+			<p class="hero__role">
+				full-stack developer and software (agentic<span
+					class="hero__mark"
+					title="or prompt, depending on the day">*</span
+				>) engineer
+			</p>
+			<p class="hero__bio">
+				I make stuff for the web, mostly <a href="/tags/project/">streaming and niche gaming tools</a
+				>. Sometimes I <a href="/posts/">write about how they went</a>.
+			</p>
 		</div>
 	</section>
-
-	<section class="mt-12 sm:mt-14">
-		<div class="flex items-center justify-between mb-4">
-			<h2 class="text-xl md:text-2xl font-bold text-accent-2 flex items-baseline gap-2">
-				<a href="/posts/" class="underline-hover">
-					Posts &amp; Projects
-				</a>
-				<span class="post-count">{publicPostCount}</span>
-			</h2>
-			<a
-				href="/posts/"
-				class="underline-hover text-sm font-medium text-accent inline-flex items-center gap-1"
-			>
-				View All
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-				</svg>
-			</a>
-		</div>
-		<ul class="post-list" role="list">
-			{
-				allPostsByDate.map((p) => (
-					<li>
-						<PostPreview post={p} as="h3" />
-					</li>
-				))
-			}
-		</ul>
-	</section>
+	<pre class="l-mark" aria-hidden="true">{L_MARK}</pre>
 </PageLayout>
 
 <style>
-	/* Waving hand animation (kept — small, purposeful) */
-	@keyframes wave {
-		0%, 100% { transform: rotate(-10deg); }
-		50% { transform: rotate(10deg); }
-	}
-
-	.animate-wave {
-		animation: wave 1.5s ease-in-out infinite;
-		transform-origin: 70% 70%;
-	}
-
-	/* A highlighter pass behind "Howdy!", the same marker stroke as .hl-hover.
-	   Base.astro gives it a random --hl-tilt on each load. */
-	.howdy-word {
-		position: relative;
-		display: inline-block;
-		isolation: isolate;
-	}
-
-	.howdy-word::before {
-		content: "";
+	/* Pinned to the lower right of the first screen, faint, like a dim constellation. */
+	.l-mark {
 		position: absolute;
-		inset: -0.06em -0.3em -0.1em -0.25em;
-		z-index: -1;
-		/* Ink pools at the ends and thins out in the middle, drifting from the
-		   accent blue toward indigo and back. */
-		background: linear-gradient(
-			100deg,
-			oklch(57% 0.1 238 / 0.34),
-			oklch(50% 0.1 245 / 0.18) 28%,
-			oklch(55% 0.11 265 / 0.26) 52%,
-			oklch(52% 0.1 250 / 0.14) 76%,
-			oklch(58% 0.1 232 / 0.3)
-		);
-		-webkit-mask: var(--marker-stroke) no-repeat 0 0 / 100% 100%;
-		mask: var(--marker-stroke) no-repeat 0 0 / 100% 100%;
-		transform: rotate(var(--hl-tilt, -1.2deg));
-		animation: howdy-ink 7s ease-in-out infinite alternate;
-	}
-
-	/* The ink drifts through the blues; a narrow range so it never leaves them. */
-	@keyframes howdy-ink {
-		from {
-			filter: hue-rotate(-25deg);
-		}
-		to {
-			filter: hue-rotate(35deg);
-		}
-	}
-
-	/* Hero text accents (.hero-name / .hero-kw / .hero-accent) live in global.css
-	   so the About page can reuse them too. */
-
-	/* Hero: text on the left, social collage on the right. */
-	.hero {
-		display: flex;
-		flex-direction: column;
-		gap: 1.75rem;
-	}
-
-	.hero__art {
-		display: flex;
-		justify-content: center;
-	}
-
-	@media (min-width: 768px) {
-		.hero {
-			flex-direction: row;
-			align-items: center;
-			justify-content: space-between;
-			gap: 2.5rem;
-		}
-		.hero__text {
-			flex: 1 1 auto;
-			min-width: 0;
-		}
-		.hero__art {
-			flex: 0 0 auto;
-			justify-content: flex-end;
-		}
-	}
-
-	/* "Howdy! 👋" has done its job after a moment — fade + collapse it away. */
-	#hero-howdy {
-		/* The padding gives the marker room to overhang and tilt inside
-		   overflow: hidden; the negative margins cancel it out of the layout. */
-		padding: 0.2em 0.35em;
-		margin: -0.2em -0.35em calc(0.75rem - 0.2em);
-		overflow: hidden;
-		max-height: 5rem;
-		transition: opacity 0.5s ease, max-height 0.6s ease, margin 0.5s ease, padding 0.5s ease, transform 0.5s ease;
-	}
-
-	#hero-howdy.is-gone {
-		opacity: 0;
-		max-height: 0;
-		padding: 0;
+		top: calc(100svh - 10rem);
+		right: clamp(1rem, 7vw, 7rem);
 		margin: 0;
-		transform: translateY(-8px);
+		color: var(--color-nav-accent);
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 6px;
+		line-height: 1;
+		opacity: 0.3;
+		pointer-events: none;
+		user-select: none;
 	}
 
-	/* Inline arrow after the last hero sentence — the script rotates it to point
-	   at the centre of the social collage (right on desktop, down on mobile). */
-	#hero-arrow {
-		display: inline-block;
-		vertical-align: middle;
-		margin-left: 0.1rem;
-		color: var(--color-accent);
-		transform: rotate(var(--point, 0deg));
-		transition: transform 0.3s ease;
-	}
-
-	/* The rotating word inside "software (…) engineer". */
-	.hero-role {
-		transition: opacity 0.22s ease;
-	}
-
-	.hero-role.is-swapping {
-		opacity: 0;
-	}
-
-	/* Tight, flat list — rows handle their own separators. */
-	.post-list {
-		display: flex;
-		flex-direction: column;
-	}
-
-	/* Count of public posts beside the section heading. */
-	.post-count {
-		font-family: "Geist Mono Variable", monospace;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--color-accent);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.animate-wave,
-		.howdy-word::before {
-			animation: none !important;
+	@media (max-width: 767px) {
+		.l-mark {
+			top: calc(100svh - 7rem);
+			font-size: 4.5px;
 		}
-		#hero-howdy {
-			transition: opacity 0.4s ease, max-height 0.4s ease, margin 0.4s ease, padding 0.4s ease;
-		}
+	}
+
+	/* Base's bottomContent pins this to the bottom of the first screen; the
+	   padding lifts it into the lower third of the sky. */
+	.hero {
+		padding: 0 0 clamp(4rem, 20vh, 13rem) clamp(0rem, 8vw - 1rem, 11rem);
+		font-size: 0.9375rem;
+		line-height: 1.7;
+	}
+
+	/* The social stars are placed around this box (HeroSocials.astro). */
+	.hero__inner {
+		position: relative;
+		max-width: 34rem;
+	}
+
+	.hero h1 {
+		font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+		font-weight: 400;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	.hero__name {
+		color: var(--color-nav-accent);
+	}
+
+	.hero__role {
+		margin-top: 0.6rem;
+		color: var(--color-muted-text);
+	}
+
+	.hero__mark {
+		color: var(--color-nav-accent);
+		cursor: help;
+	}
+
+	.hero__bio {
+		margin-top: 1.25rem;
+	}
+
+	.hero__bio a {
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+		text-underline-offset: 5px;
+	}
+
+	.hero__bio a:hover {
+		text-decoration-color: var(--color-nav-accent);
+		text-decoration-thickness: 2px;
+	}
+
+	.hero :global(:focus-visible) {
+		outline: 2px solid var(--color-nav-accent);
+		outline-offset: 2px;
 	}
 </style>
-
-<script>
-	// The greeting is only useful for the first moment — retire it after a few seconds.
-	function scheduleHowdyExit() {
-		const el = document.getElementById("hero-howdy");
-		if (!el || el.dataset.exitScheduled === "true") return;
-		el.dataset.exitScheduled = "true";
-		const hero = el.closest<HTMLElement>(".hero");
-		window.setTimeout(() => {
-			// Lock the whole hero's height first so that when the greeting collapses,
-			// the (shorter) text column re-centres alongside the social icons instead of
-			// the bio riding up to the top while the icons stay centred — they stay
-			// vertically aligned, and the rest of the page doesn't reflow.
-			if (hero) hero.style.minHeight = `${hero.offsetHeight}px`;
-			el.classList.add("is-gone");
-		}, 4000);
-	}
-
-	// Rotate the inline arrow so it always points at the centre of the collage.
-	// Rotation is about the arrow's own centre, so its centre point stays put.
-	function pointHeroArrow() {
-		const arrow = document.getElementById("hero-arrow");
-		const target = document.querySelector<HTMLElement>(".hero-collage");
-		if (!arrow || !target) return;
-		const a = arrow.getBoundingClientRect();
-		const t = target.getBoundingClientRect();
-		const deg =
-			(Math.atan2(
-				t.top + t.height / 2 - (a.top + a.height / 2),
-				t.left + t.width / 2 - (a.left + a.width / 2),
-			) *
-				180) /
-			Math.PI;
-		arrow.style.setProperty("--point", `${deg}deg`);
-	}
-
-	// Reseed the noise in the shared --marker-stroke so the ink texture behind
-	// "Howdy!" differs on every load. Set on the word, it shadows only its ::before.
-	function reseedHowdyMarker() {
-		const word = document.querySelector<HTMLElement>(".howdy-word");
-		if (!word) return;
-		const stroke = getComputedStyle(document.documentElement).getPropertyValue("--marker-stroke");
-		word.style.setProperty(
-			"--marker-stroke",
-			stroke.replace(/seed='\d+'/g, () => `seed='${Math.floor(Math.random() * 1000)}'`),
-		);
-	}
-
-	// Swap the role word between "agentic" (held longer) and "prompt".
-	function rotateHeroRole() {
-		const el = document.querySelector<HTMLElement>("[data-hero-role]");
-		if (!el || el.dataset.rotating === "true") return;
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		el.dataset.rotating = "true";
-		const swap = () => {
-			el.classList.add("is-swapping");
-			window.setTimeout(() => {
-				el.textContent = el.textContent === "agentic" ? "prompt" : "agentic";
-				el.classList.remove("is-swapping");
-				// The word's width changes, which can move the arrow at the end of the bio.
-				pointHeroArrow();
-				window.setTimeout(swap, el.textContent === "agentic" ? 5600 : 2800);
-			}, 220);
-		};
-		window.setTimeout(swap, 5600);
-	}
-
-	reseedHowdyMarker();
-	scheduleHowdyExit();
-	pointHeroArrow();
-	rotateHeroRole();
-	window.addEventListener("resize", pointHeroArrow);
-	document.fonts?.ready.then(pointHeroArrow);
-	// The greeting's collapse shifts the hero text — re-aim once it settles.
-	document.getElementById("hero-howdy")?.addEventListener("transitionend", pointHeroArrow);
-	document.addEventListener("astro:page-load", () => {
-		reseedHowdyMarker();
-		scheduleHowdyExit();
-		pointHeroArrow();
-		rotateHeroRole();
-	});
-</script>

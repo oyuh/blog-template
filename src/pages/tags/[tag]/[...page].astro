@@ -38,13 +38,13 @@ const meta = {
 const paginationProps = {
 	...(page.url.prev && {
 		prevUrl: {
-			text: "← Previous Tags",
+			text: "← newer",
 			url: page.url.prev,
 		},
 	}),
 	...(page.url.next && {
 		nextUrl: {
-			text: "Next Tags →",
+			text: "older →",
 			url: page.url.next,
 		},
 	}),
@@ -53,12 +53,13 @@ const paginationProps = {
 
 <PageLayout meta={meta}>
 	<div data-pagefind-ignore="all">
-		<div class="mb-8 flex items-center">
-			<h1 class="sr-only">Posts with the tag {tag}</h1>
-			<a class="title text-accent underline-hover" href="/tags/"><span class="sr-only">All {" "}</span>Tags</a>
-			<span aria-hidden="true" class="ms-2 me-3 text-xl">→</span>
-			<span aria-hidden="true" class="text-xl">#{tag}</span>
-		</div>
+		<header class="list-head">
+			<h1 class="title text-3xl">
+				<a href="/tags/">tags</a><span class="list-head__slash" aria-hidden="true">/</span
+				><span class="sr-only">Posts with the tag</span>#{tag}
+			</h1>
+			<p>{page.total} {page.total === 1 ? "post" : "posts"}, newest first.</p>
+		</header>
 		<section aria-labelledby={`tags-${tag}`}>
 			<h2 id={`tags-${tag}`} class="sr-only">Post List</h2>
 			<ul>

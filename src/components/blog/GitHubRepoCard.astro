@@ -22,7 +22,7 @@ const { repo, compact = false } = Astro.props;
 					<img class="gh-card-compact-avatar" data-ghcard-avatar alt="" />
 					<span class="gh-card-compact-name" data-ghcard-name />
 					<span class="gh-card-compact-stars">
-						⭐ <span data-ghcard-stars />
+						★ <span data-ghcard-stars />
 					</span>
 				</a>
 			</>
@@ -48,8 +48,8 @@ const { repo, compact = false } = Astro.props;
 							<span class="gh-card-lang-dot" />
 							<span data-ghcard-lang />
 						</span>
-						<span>⭐ <span data-ghcard-stars /></span>
-						<span>🍴 <span data-ghcard-forks /></span>
+						<span>★ <span data-ghcard-stars /></span>
+						<span>⑂ <span data-ghcard-forks /></span>
 					</div>
 				</a>
 			</>
@@ -63,29 +63,37 @@ const { repo, compact = false } = Astro.props;
 <style>
 	.gh-card {
 		display: block;
-		padding: 1.25rem;
-		margin: 1rem 0;
-		border: 1px solid color-mix(in srgb, var(--color-global-text) 15%, transparent);
-		border-radius: 6px;
+		padding: 1rem 1.1rem;
+		margin: 1.5rem 0;
+		border: 1px solid var(--panel-rule);
+		border-radius: 0.25rem;
 		text-decoration: none;
 		color: inherit;
-		transition: all 0.15s ease;
-		background: transparent;
+		transition: border-color 0.15s ease;
+		background: var(--panel-tint);
 	}
 	.gh-card:hover {
-		border-color: var(--color-accent);
-		background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+		border-color: var(--panel-rule-strong);
+	}
+	.gh-card:hover .gh-card-name {
+		text-decoration: underline;
+		text-decoration-color: var(--color-nav-accent);
+		text-underline-offset: 4px;
+	}
+	.gh-card:focus-visible {
+		outline: 2px solid var(--color-nav-accent);
+		outline-offset: 2px;
 	}
 	.gh-card-head {
 		display: flex;
 		gap: 0.875rem;
 		align-items: flex-start;
-		margin-bottom: 0.875rem;
+		margin-bottom: 0.75rem;
 	}
 	.gh-card-avatar {
 		width: 32px;
 		height: 32px;
-		border-radius: 4px;
+		border-radius: 2px;
 		flex-shrink: 0;
 		margin: 0;
 	}
@@ -94,29 +102,26 @@ const { repo, compact = false } = Astro.props;
 		min-width: 0;
 	}
 	.gh-card-name {
-		font-weight: 600;
-		font-size: 1rem;
-		color: var(--color-accent-2);
-		margin: 0 0 0.25rem;
-		font-family: "Geist Mono Variable", monospace;
+		font-weight: 400;
+		font-size: 0.9375rem;
+		color: var(--color-global-text);
+		margin: 0 0 0.2rem;
+		font-family: var(--font-mono);
 	}
 	.gh-card-desc {
 		margin: 0;
-		opacity: 0.75;
 		font-size: 0.875rem;
 		line-height: 1.5;
-		color: var(--color-global-text);
+		color: var(--color-muted-text);
 	}
 	.gh-card-meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1rem;
-		font-size: 0.8125rem;
-		opacity: 0.6;
+		gap: 1.25rem;
+		font-size: 0.75rem;
+		color: var(--color-muted-text);
 		align-items: center;
-		padding-top: 0.5rem;
-		border-top: 1px solid color-mix(in srgb, var(--color-global-text) 8%, transparent);
-		font-family: "Geist Mono Variable", monospace;
+		font-family: var(--font-mono);
 	}
 	.gh-card-lang {
 		display: flex;
@@ -124,10 +129,10 @@ const { repo, compact = false } = Astro.props;
 		gap: 0.375rem;
 	}
 	.gh-card-lang-dot {
-		width: 8px;
-		height: 8px;
+		width: 7px;
+		height: 7px;
 		border-radius: 50%;
-		background: var(--color-accent);
+		background: var(--color-nav-accent);
 		display: inline-block;
 	}
 
@@ -138,12 +143,13 @@ const { repo, compact = false } = Astro.props;
 		padding: 0.375rem 0.75rem;
 		margin: 0.25rem;
 		text-decoration: none;
-		border: 1px solid color-mix(in srgb, var(--color-global-text) 15%, transparent);
-		border-radius: 4px;
-		transition: all 0.15s ease;
+		border: 1px solid var(--panel-rule);
+		border-radius: 0.25rem;
+		background: var(--panel-tint);
+		transition: border-color 0.15s ease;
 	}
 	.gh-card-compact:hover {
-		border-color: var(--color-accent);
+		border-color: var(--panel-rule-strong);
 	}
 	.gh-card-compact-avatar {
 		width: 20px;
@@ -152,27 +158,27 @@ const { repo, compact = false } = Astro.props;
 		margin: 0;
 	}
 	.gh-card-compact-name {
-		font-weight: 500;
+		font-weight: 400;
 		font-size: 0.875rem;
-		color: var(--color-accent-2);
-		font-family: "Geist Mono Variable", monospace;
+		color: var(--color-global-text);
+		font-family: var(--font-mono);
 	}
 	.gh-card-compact-stars {
 		font-size: 0.75rem;
-		opacity: 0.6;
+		color: var(--color-muted-text);
 	}
 
 	.gh-card-error {
 		padding: 1rem;
 		margin: 1rem 0;
-		border: 1px solid color-mix(in srgb, var(--color-global-text) 15%, transparent);
-		border-radius: 6px;
+		border: 1px solid var(--panel-rule);
+		border-radius: 0.25rem;
 		background: transparent;
 	}
 	.gh-card-error p {
 		margin: 0;
 		color: color-mix(in srgb, var(--color-global-text) 60%, transparent);
-		font-family: "Geist Mono Variable", monospace;
+		font-family: var(--font-mono);
 		font-size: 0.875rem;
 	}
 
@@ -183,8 +189,8 @@ const { repo, compact = false } = Astro.props;
 		align-items: flex-start;
 		padding: 1.25rem;
 		margin: 1rem 0;
-		border: 1px solid color-mix(in srgb, var(--color-global-text) 15%, transparent);
-		border-radius: 6px;
+		border: 1px solid var(--panel-rule);
+		border-radius: 0.25rem;
 	}
 	.gh-card-skeleton .sk-avatar {
 		width: 32px;

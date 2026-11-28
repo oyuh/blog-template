@@ -244,7 +244,7 @@ const chartOptions = computed(() => {
 	themeKey.value; // dependency
 	const isScatter = chartType.value === "scatter";
 	const stackAxes = (chartType.value === "bar" || chartType.value === "area") && stacked.value;
-	const tickFont = { size: 11, family: '"Geist Mono Variable", monospace' };
+	const tickFont = { size: 11, family: '"PT Mono", monospace' };
 	const text = resolveColor("var(--color-global-text)");
 
 	return {
@@ -278,10 +278,10 @@ const chartOptions = computed(() => {
 				borderWidth: 1,
 				titleColor: text,
 				bodyColor: text,
-				titleFont: { family: '"Geist Mono Variable", monospace', size: 12, weight: 600 },
-				bodyFont: { family: '"Geist Mono Variable", monospace', size: 13 },
+				titleFont: { family: '"PT Mono", monospace', size: 12, weight: 400 },
+				bodyFont: { family: '"PT Mono", monospace', size: 13 },
 				padding: 10,
-				cornerRadius: 8,
+				cornerRadius: 3,
 				filter: (item: { dataset: { label?: string } }) =>
 					!String(item.dataset.label ?? "").startsWith("__"),
 				callbacks: {

@@ -1,6 +1,4 @@
-import { getCollection } from "astro:content";
 import { getAllPosts, getUniqueTags } from "@/data/post";
-import { menuLinks } from "@/site.config";
 import type { APIRoute } from "astro";
 
 export const prerender = false;
@@ -9,7 +7,6 @@ const PRIMARY_THRESHOLD = 0.8;
 const FALLBACK_THRESHOLD = 0.7;
 const MAX_SUGGESTIONS = 2;
 const POSTS_PER_PAGE = 10;
-const NOTES_PER_PAGE = 10;
 
 type SuggestionTier = "primary" | "fallback";
 
@@ -51,13 +48,8 @@ export const GET: APIRoute = async ({ request }) => {
 
 async function getSuggestions(attemptedPath: string): Promise<RouteSuggestion[]> {
 	const posts = await getAllPosts();
-	const notes = await getCollection("note");
 	const tags = getUniqueTags(posts);
-	const allCandidateRoutes = buildSitemapRoutes(
-		posts,
-		notes.map((note) => note.id),
-		tags,
-	);
+	const allCandidateRoutes = buildSitemapRoutes(posts, tags);
 	const normalizedAttemptedPath = normalizeRoute(attemptedPath);
 
 	const rankedCandidates = allCandidateRoutes
@@ -85,34 +77,24 @@ async function getSuggestions(attemptedPath: string): Promise<RouteSuggestion[]>
 
 function buildSitemapRoutes(
 	posts: Awaited<ReturnType<typeof getAllPosts>>,
-	noteIds: string[],
 	tags: string[],
 ): string[] {
 	const staticRoutes = [
 		"/",
-		...menuLinks.map((link) => link.path),
-		"/about/",
 		"/posts/",
-		"/notes/",
 		"/tags/",
 		"/tech/",
 		"/policy/",
 		"/policy/privacy/",
 		"/policy/tos/",
 		"/rss.xml",
-		"/notes/rss.xml",
 	];
 
 	const postRoutes = posts.map((post) => `/posts/${post.id}/`);
-	const noteRoutes = noteIds.map((noteId) => `/notes/${noteId}/`);
 	const postPageCount = Math.ceil(posts.length / POSTS_PER_PAGE);
-	const notePageCount = Math.ceil(noteIds.length / NOTES_PER_PAGE);
 
 	const paginatedPostRoutes = Array.from({ length: Math.max(0, postPageCount - 1) }, (_, index) => {
 		return `/posts/${index + 2}/`;
-	});
-	const paginatedNoteRoutes = Array.from({ length: Math.max(0, notePageCount - 1) }, (_, index) => {
-		return `/notes/${index + 2}/`;
 	});
 
 	const tagRoutes = tags.flatMap((tag) => {
@@ -129,9 +111,7 @@ function buildSitemapRoutes(
 			[
 				...staticRoutes,
 				...postRoutes,
-				...noteRoutes,
 				...paginatedPostRoutes,
-				...paginatedNoteRoutes,
 				...tagRoutes,
 			].map(toCanonicalRoute),
 		),

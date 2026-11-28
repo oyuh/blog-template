@@ -1,93 +1,82 @@
 ---
-import SpotifyLogoIsland from "@/components/SpotifyLogoIslandOptional.astro";
-import { menuLinks, siteConfig } from "@/site.config";
+import { siteConfig } from "@/site.config";
 
 const year = new Date().getFullYear();
+const links = [
+	{ label: "posts", href: "/posts/" },
+	{ label: "rss", href: "/rss.xml" },
+	{ label: "resume", href: "/Lawson_Hart_Resume.pdf" },
+	{ label: "policies", href: "/policy/" },
+];
 ---
 
-<footer class="mt-auto w-full pt-8 pb-6 sm:pt-14 sm:pb-8">
-	<div class="text-global-text/60 text-sm">
-		<!-- Mobile: stacked + centered -->
-		<div class="sm:hidden flex flex-col items-center gap-2.5 text-center">
-			<SpotifyLogoIsland />
-			<span class="text-xs font-medium">&copy; {siteConfig.author} {year}</span>
-			<div class="flex items-center gap-3 text-xs">
-				<a class="footer-link" href="/policy/">Policies</a>
-				{menuLinks.map((link) => (
-					<a class="footer-link" href={link.path}>{link.title}</a>
-				))}
-			</div>
-		</div>
-
-		<!-- Desktop: single centered row, logo in the middle -->
-		<div class="hidden sm:flex w-full items-center justify-center gap-6">
-			<div class="flex flex-1 items-center justify-end gap-3">
-				<span>&copy; {siteConfig.author} {year}</span>
-				<span class="footer-dot">•</span>
-				<a class="footer-link" href="/policy/">Policies</a>
-			</div>
-
-			<div class="flex items-center justify-center">
-				<SpotifyLogoIsland />
-			</div>
-
-			<div class="flex flex-1 items-center justify-start gap-3">
-				{
-					menuLinks.map((link, index) => (
-						<>
-							<a class="footer-link" href={link.path}>{link.title}</a>
-							{index < menuLinks.length - 1 && <span class="footer-dot">•</span>}
-						</>
-					))
-				}
-			</div>
-		</div>
-	</div>
+<footer id="site-footer">
+	<p>{siteConfig.author.toLowerCase()}, {year}</p>
+	<ul role="list">
+		{
+			links.map(({ label, href }) => (
+				<li>
+					<a href={href}>{label}</a>
+				</li>
+			))
+		}
+	</ul>
 </footer>
 
 <style>
-	/* Hover = underline, not a colour change. */
-	.footer-link {
-		color: inherit;
-		text-decoration: none;
-		text-underline-offset: 3px;
+	/* One quiet line: name and year on the left, a few links on the right. */
+	#site-footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 1.5rem;
+		margin-top: auto;
+		padding-block: 3rem 0.5rem;
+		color: var(--color-muted-text);
+		font-size: 0.75rem;
 	}
 
-	.footer-link:hover,
-	.footer-link:focus-visible {
+	@media (max-width: 639px) {
+		#site-footer {
+			flex-direction: column;
+			text-align: center;
+		}
+	}
+
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+
+	/* Flex drops the whitespace around each link, so the slashes sit evenly. */
+	li {
+		display: flex;
+		align-items: center;
+	}
+
+	li:not(:last-child)::after {
+		content: "/";
+		padding-inline: 0.6ch;
+		opacity: 0.5;
+	}
+
+	/* Small text, full-size target. */
+	a {
+		display: inline-block;
+		padding-block: 0.9rem;
+		text-underline-offset: 0.3em;
+	}
+
+	a:hover {
+		color: var(--color-global-text);
 		text-decoration: underline;
+		text-decoration-color: var(--color-nav-accent);
 	}
 
-	.footer-dot {
-		color: color-mix(in srgb, var(--color-global-text) 30%, transparent);
+	a:focus-visible {
+		outline: 2px solid var(--color-nav-accent);
+		outline-offset: 2px;
 	}
 </style>
-
-<script>
-	// Anchor the bottom glow to the logo's actual center. The equal flex columns
-	// keep the footer balanced without changing either text group's letter spacing.
-	(() => {
-		const alignGlow = () => {
-			const glow = document.querySelector<HTMLElement>(".page-bottom-glow");
-			if (!glow) return;
-			let logo: HTMLElement | null = null;
-			for (const el of document.querySelectorAll<HTMLElement>("[data-spotify-logo]")) {
-				if (el.getClientRects().length) {
-					logo = el;
-					break;
-				}
-			}
-			// No visible logo (e.g. Spotify disabled): fall back to the CSS 50% centre.
-			if (!logo) {
-				glow.style.removeProperty("left");
-				return;
-			}
-			const r = logo.getBoundingClientRect();
-			glow.style.left = `${r.left + r.width / 2}px`;
-		};
-
-		alignGlow();
-		window.addEventListener("resize", alignGlow, { passive: true });
-		document.addEventListener("astro:page-load", alignGlow);
-	})();
-</script>

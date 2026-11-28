@@ -25,94 +25,68 @@ const {
 </li>
 
 <style is:global>
-	/* Shared TOC link styling for both the desktop sidebar and mobile sheet. */
+	/* Shared TOC links for the desktop sidebar and the mobile sheet. Mono at
+	   regular weight; depth reads from size, muted color and the guide line. */
 	a[data-toc-link] {
 		display: block;
-		border-radius: 0.25rem;
-		padding: 0.3rem 0.55rem;
-		line-height: 1.35;
+		padding: 0.25rem 0.5rem;
+		color: var(--color-muted-text);
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		line-height: 1.4;
 		text-decoration: none;
+		text-underline-offset: 0.3em;
 		word-break: break-word;
-		transition:
-			color 0.18s ease,
-			background-color 0.18s ease;
+		transition: color 0.15s ease;
 	}
 
-	/*
-	 * Depth hierarchy — a distinct size + colour for every heading level (h1–h6).
-	 * Only top-level sections get weight (semibold); every nested level is
-	 * regular, so small entries never render as cramped bold text.
-	 */
 	a[data-toc-link][data-depth="1"] {
-		font-size: 1rem;
-		font-weight: 600;
-		letter-spacing: 0.01em;
-		color: var(--color-accent-2);
+		color: color-mix(in srgb, var(--color-global-text) 85%, transparent);
+		font-size: 0.875rem;
 	}
 
-	a[data-toc-link][data-depth="2"] {
-		font-size: 0.88rem;
-		font-weight: 400;
-		color: color-mix(in srgb, var(--color-global-text) 88%, transparent);
+	a[data-toc-link]:is([data-depth="3"], [data-depth="4"], [data-depth="5"], [data-depth="6"]) {
+		font-size: 0.78rem;
 	}
 
-	a[data-toc-link][data-depth="3"] {
-		font-size: 0.82rem;
-		font-weight: 400;
-		color: color-mix(in srgb, var(--color-global-text) 92%, transparent);
-	}
-
-	a[data-toc-link][data-depth="4"] {
-		font-size: 0.76rem;
-		font-weight: 400;
-		color: color-mix(in srgb, var(--color-global-text) 74%, transparent);
-	}
-
-	a[data-toc-link][data-depth="5"] {
-		font-size: 0.72rem;
-		font-weight: 400;
-		color: color-mix(in srgb, var(--color-global-text) 60%, transparent);
-	}
-
-	a[data-toc-link][data-depth="6"] {
-		font-size: 0.68rem;
-		font-weight: 400;
-		font-style: italic;
-		color: color-mix(in srgb, var(--color-global-text) 50%, transparent);
-	}
-
-	/* Hover: underline only — no background pill (flat redesign). */
 	@media (hover: hover) {
 		a[data-toc-link]:hover {
+			color: var(--color-global-text);
 			text-decoration: underline;
-			text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
-			text-underline-offset: 3px;
+			text-decoration-color: var(--color-nav-accent);
 		}
 	}
 
-	/* Current section: blue text only (no weight change, so the list never reflows). */
-	a[data-toc-link][data-active="true"] {
-		color: var(--color-accent);
+	a[data-toc-link]:focus-visible {
+		outline: 2px solid var(--color-nav-accent);
+		outline-offset: 1px;
 	}
 
-	/*
-	 * Nested levels are indented behind a vertical guide line so the depth of
-	 * each heading is obvious at a glance.
-	 */
+	/* Current section: text color plus a short accent tick in the gutter. No
+	   weight change, so the list never reflows. */
+	a[data-toc-link][data-active="true"] {
+		position: relative;
+		color: var(--color-global-text);
+	}
+
+	a[data-toc-link][data-active="true"]::before {
+		content: "";
+		position: absolute;
+		top: 0.45rem;
+		bottom: 0.45rem;
+		left: -0.55rem;
+		width: 1px;
+		background: var(--color-nav-accent);
+	}
+
 	ol.toc-children {
-		margin-top: 0.125rem;
+		margin-top: 0.1rem;
 		margin-left: 0.5rem;
-		padding-left: 0.6rem;
-		border-left: 1px solid color-mix(in srgb, var(--color-global-text) 16%, transparent);
+		padding-left: 0.55rem;
+		border-left: 1px solid var(--panel-rule);
 	}
 
 	ol.toc-children > li + li {
-		margin-top: 0.125rem;
-	}
-
-	/* Brighten the guide line that leads to the currently-active heading. */
-	ol.toc-children:has(> li > a[data-active="true"]),
-	ol.toc-children:has(a[data-active="true"]) {
-		border-left-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+		margin-top: 0.1rem;
 	}
 </style>

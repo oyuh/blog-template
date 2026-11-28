@@ -102,14 +102,14 @@ const canPost = computed(() => !ctl.submitting && ctl.body.trim().length > 0 && 
 								:href="d.u.profileUrl"
 								target="_blank"
 								rel="noopener noreferrer"
-								class="c-action min-w-0 truncate text-[0.8rem] font-medium text-global-text"
+								class="c-action min-w-0 truncate text-[0.8rem] text-global-text"
 							>
 								{{ d.u.githubLogin }}
 							</a>
-							<span v-else class="min-w-0 truncate text-[0.8rem] font-medium text-global-text">
+							<span v-else class="min-w-0 truncate text-[0.8rem] text-global-text">
 								{{ d.u?.githubLogin }}
 							</span>
-							<span v-if="d.showAuthorBadge" class="text-xs text-accent">author</span>
+							<span v-if="d.showAuthorBadge" class="text-xs text-nav-accent">author</span>
 							<span v-else-if="d.showYouBadge" class="text-xs text-global-text/55">you</span>
 							<span
 								class="ml-auto flex-shrink-0 text-xs tabular-nums text-global-text/50"
@@ -172,7 +172,7 @@ const canPost = computed(() => !ctl.submitting && ctl.body.trim().length > 0 && 
 							<!-- eslint-disable-next-line vue/no-v-html: bodyHtml is sanitized server-side via a strict allowlist (see comments/EMBEDDING.md) -->
 							<div
 								v-else-if="d.c.bodyHtml"
-								class="comment-body space-y-2 break-words [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:border-l-2 [&_blockquote]:border-global-text/20 [&_blockquote]:pl-3 [&_blockquote]:text-global-text/70 [&_code]:rounded [&_code]:bg-global-text/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[0.85em] [&_em]:italic [&_li]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:whitespace-pre-wrap [&_pre]:overflow-auto [&_pre]:rounded [&_pre]:bg-global-text/[0.06] [&_pre]:p-3 [&_pre]:text-xs [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5"
+								class="comment-body space-y-2 break-words [&_a]:underline [&_a]:decoration-nav-accent [&_a]:underline-offset-4 [&_blockquote]:border-l [&_blockquote]:border-global-text/20 [&_blockquote]:pl-3 [&_blockquote]:text-global-text/70 [&_code]:rounded [&_code]:bg-global-text/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[0.85em] [&_em]:italic [&_li]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:whitespace-pre-wrap [&_pre]:overflow-auto [&_pre]:rounded [&_pre]:bg-global-text/[0.06] [&_pre]:p-3 [&_pre]:text-xs [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5"
 								v-html="d.c.bodyHtml"
 							/>
 							<p v-else class="whitespace-pre-wrap break-words">{{ ctl.getCommentBodyText(d.c) }}</p>
@@ -184,7 +184,7 @@ const canPost = computed(() => !ctl.submitting && ctl.body.trim().length > 0 && 
 						>
 							<button
 								type="button"
-								:class="['c-action c-like inline-flex items-center gap-1', { 'text-accent': d.reactions.viewerHasLiked }]"
+								:class="['c-action c-like inline-flex items-center gap-1', { 'text-nav-accent': d.reactions.viewerHasLiked }]"
 								:disabled="ctl.reactingCommentId === d.c.id"
 								:aria-pressed="d.reactions.viewerHasLiked"
 								:aria-label="d.reactions.viewerHasLiked ? 'Unlike' : 'Like'"
@@ -278,7 +278,7 @@ const canPost = computed(() => !ctl.submitting && ctl.body.trim().length > 0 && 
 	resize: vertical;
 	min-height: 4.5rem;
 	padding: 0.5rem 0.65rem;
-	border: 1px solid color-mix(in srgb, var(--color-global-text) 18%, transparent);
+	border: 1px solid var(--panel-rule-strong);
 	border-radius: 0.25rem;
 	background: transparent;
 	color: var(--color-global-text);
@@ -286,21 +286,21 @@ const canPost = computed(() => !ctl.submitting && ctl.body.trim().length > 0 && 
 	line-height: 1.5;
 }
 .c-input::placeholder {
-	color: color-mix(in srgb, var(--color-global-text) 50%, transparent);
+	color: var(--color-muted-text);
 }
 .c-input:focus {
 	outline: none;
-	border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+	border-color: var(--color-nav-accent);
 }
 .c-input:focus-visible {
-	outline: 2px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
+	outline: 2px solid var(--color-nav-accent);
 	outline-offset: 1px;
 }
 
 /* Text buttons: no box, underline on hover like every other text link. */
 .c-action,
 .c-primary {
-	text-underline-offset: 3px;
+	text-underline-offset: 0.3em;
 }
 .c-action:hover:not(:disabled),
 .c-action:focus-visible,
@@ -312,8 +312,12 @@ const canPost = computed(() => !ctl.submitting && ctl.body.trim().length > 0 && 
 	color: var(--color-global-text);
 }
 .c-primary {
-	color: var(--color-accent);
-	font-weight: 500;
+	color: var(--color-global-text);
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--color-nav-accent) 55%, transparent);
+}
+.c-primary:hover:not(:disabled) {
+	text-decoration-color: var(--color-nav-accent);
 }
 .c-action:disabled,
 .c-primary:disabled {
@@ -324,7 +328,7 @@ const canPost = computed(() => !ctl.submitting && ctl.body.trim().length > 0 && 
 /* The heart turns to marker ink on hover, same as the site's other icons. */
 .c-like:hover:not(:disabled),
 .c-like:focus-visible {
-	color: var(--color-accent);
+	color: var(--color-nav-accent);
 }
 .c-like:hover:not(:disabled) :deep(svg) {
 	filter: url(#marker-ink);
@@ -332,7 +336,7 @@ const canPost = computed(() => !ctl.submitting && ctl.body.trim().length > 0 && 
 
 /* Threads hang off the same 2px rule the TOC uses. */
 .c-reply {
-	border-left: 2px solid color-mix(in srgb, var(--color-global-text) 14%, transparent);
+	border-left: 1px solid var(--panel-rule);
 }
 
 /* Comfortable tap targets for the only buttons mobile shows. */

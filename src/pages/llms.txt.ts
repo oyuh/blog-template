@@ -1,4 +1,3 @@
-import { getCollection } from "astro:content";
 import { getAllPosts } from "@/data/post";
 import { siteConfig } from "@/site.config";
 import { collectionDateSort } from "@/utils/date";
@@ -26,7 +25,6 @@ const url = (path: string) => new URL(path, siteConfig.url).href;
 
 export const GET = async () => {
 	const posts = (await getAllPosts()).sort(collectionDateSort);
-	const notes = (await getCollection("note")).sort(collectionDateSort);
 
 	const isProject = (id: string, tags: string[]) =>
 		id.startsWith("projects/") || tags.includes("project");
@@ -54,13 +52,8 @@ ${projects.map((p) => line(p.data.title, `/posts/${p.id}/`, p.data.description))
 
 ${writing.map((p) => line(p.data.title, `/posts/${p.id}/`, p.data.description)).join("\n")}
 
-## Notes
-
-${notes.map((n) => line(n.data.title, `/notes/${n.id}/`, n.data.description)).join("\n")}
-
 ## Optional
 
-${line("About", "/about/", "Background, tech I use, and every way to contact me")}
 ${line("RSS feed", "/rss.xml")}
 ${line("Sitemap", "/sitemap-index.xml")}
 ${line("Humans", "/humans.txt")}

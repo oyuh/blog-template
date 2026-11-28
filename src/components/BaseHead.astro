@@ -22,9 +22,6 @@ const socialImageURL = new URL(ogImage ? ogImage : "/social-card.png", Astro.url
 <link rel="icon" href="/favicon-32x32.png" type="image/png" />
 <link href="/icons/apple-touch-icon.png" rel="apple-touch-icon" />
 
-{/* Preload the footer logo so it's ready the instant the footer paints. It's a tiny
-    (~2KB) optimized PNG used in the footer on every page. */}
-<link rel="preload" href="/logo.png" as="image" type="image/png" />
 
 {/* Canonical URL */}
 <link href={canonicalURL} rel="canonical" />
@@ -66,7 +63,6 @@ const socialImageURL = new URL(ogImage ? ogImage : "/social-card.png", Astro.url
 
 {/* RSS auto-discovery */}
 <link href="/rss.xml" title="Blog" rel="alternate" type="application/rss+xml" />
-<link href="/notes/rss.xml" title="Notes" rel="alternate" type="application/rss+xml" />
 
 {/* Umami Analytics - silently handle ad blocker */}
 <script is:inline>

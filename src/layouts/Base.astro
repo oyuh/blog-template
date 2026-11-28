@@ -6,18 +6,22 @@ import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
 import { siteConfig } from "@/site.config";
 import type { SiteMeta } from "@/types";
-// Self-hosted fonts (default weight 400 for the sans).
-import "@fontsource-variable/plus-jakarta-sans/index.css";
-import "@fontsource-variable/geist-mono/index.css";
+import "@fontsource/pt-mono/400.css";
+import "@fontsource-variable/andada-pro";
+import "@fontsource-variable/andada-pro/wght-italic.css";
 
 interface Props {
 	meta: SiteMeta;
 	centerMain?: boolean;
+	showFooter?: boolean;
+	bottomContent?: boolean;
 }
 
 const {
 	meta: { articleDate, description = siteConfig.description, ogImage, title },
 	centerMain = false,
+	showFooter = true,
+	bottomContent = false,
 } = Astro.props;
 ---
 <html class="scroll-smooth" lang={siteConfig.lang}>
@@ -33,7 +37,6 @@ const {
 						var raw = localStorage.getItem("site-settings:v1");
 						var s = raw ? JSON.parse(raw) : {};
 						var root = document.documentElement;
-						root.classList.toggle("settings-spotify-disabled", s.spotify === "disabled");
 						root.classList.toggle("settings-comments-disabled", s.comments === "disabled");
 					} catch (e) {}
 				}
@@ -57,14 +60,9 @@ const {
 			})();
 		</script>
 	</head>
-	<body
-		class="bg-global-bg text-global-text mx-auto flex min-h-screen max-w-5xl flex-col px-4 font-sans text-sm font-normal antialiased sm:px-8"
-	>
+	<body class="bg-global-bg text-global-text relative isolate flex min-h-svh flex-col font-mono text-sm font-normal antialiased">
 		<ThemeProviderOptional />
 		<SkipLink />
-		{/* Subtle blue glow rising from the bottom of the viewport, sitting behind
-		    all content so the footer reads against it without competing with the page. */}
-		<div aria-hidden="true" class="page-bottom-glow"></div>
 		{/* Marker-ink filter for hovered icons (home logos, contact rows): noise displacement wobbles the
 		    edges, then horizontal noise thins the ink into streaks. Units are CSS px. */}
 		<svg aria-hidden="true" class="absolute h-0 w-0" focusable="false">
@@ -77,10 +75,12 @@ const {
 			</filter>
 		</svg>
 		<Header />
-		<main id="main" class:list={[{ "main-centered": centerMain }]}>
-			<slot />
-		</main>
-		<Footer />
+		<div class:list={["mx-auto flex w-full flex-1 flex-col px-4 sm:px-8", bottomContent ? "max-w-[96rem]" : "max-w-5xl"]}>
+			<main id="main" class:list={{ "main-centered": centerMain, "main-bottom": bottomContent }}>
+				<slot />
+			</main>
+			{showFooter && <Footer />}
+		</div>
 
 		<script>
 			import { enhanceExternalLinks } from "@/utils/externalLinks";
@@ -114,120 +114,19 @@ const {
 				}
 			}
 
-			/* Opt-in (home, error pages): centre the main content between header and footer. */
+			#main.main-bottom {
+				margin-top: auto;
+				padding-top: 0;
+			}
+
+			/* Center short pages, such as error pages, between the header and footer. */
 			#main.main-centered {
 				flex: 1 1 auto;
 				display: flex;
 				flex-direction: column;
 				justify-content: center;
 			}
-
-			/* A very subtle, grainy blue wave that wells up from the bottom-centre of the
-			   viewport. Fixed + z-index:-1 + pointer-events-none so it only tints the page.
-			   Hidden by default — only revealed when the cursor is near the bottom of the
-			   viewport, or the page is actually scrolled to its end (see script below). */
-			.page-bottom-glow {
-				position: fixed;
-				left: 50%;
-				transform: translateX(-50%);
-				width: min(820px, 95vw);
-				bottom: 0;
-				height: 26vh;
-				z-index: -1;
-				pointer-events: none;
-				opacity: 0;
-				transition: opacity 0.6s ease;
-				/* Origin sits just below the box so the colour wells up from the
-				   bottom. The horizontal radius (56%) is small enough that the fade
-				   reaches full transparency *inside* the box width, so the left/right
-				   edges are never clipped mid-colour — no harsh sides. */
-				background: radial-gradient(
-					56% 115% at 50% 134%,
-					color-mix(in srgb, var(--color-accent) 28%, transparent) 0%,
-					color-mix(in srgb, var(--color-accent) 18%, transparent) 26%,
-					color-mix(in srgb, var(--color-accent) 9%, transparent) 50%,
-					color-mix(in srgb, var(--color-accent) 3%, transparent) 68%,
-					transparent 84%
-				);
-			}
-
-			/* Grain, confined to the wave so it reads as texture, not static. The mask
-			   feathers out on the same curve as the glow so its edges are never harsh. */
-			.page-bottom-glow::after {
-				content: "";
-				position: absolute;
-				inset: 0;
-				background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-				background-size: 110px 110px;
-				mix-blend-mode: overlay;
-				opacity: 0.45;
-				-webkit-mask-image: radial-gradient(56% 115% at 50% 134%, #000 0%, rgba(0,0,0,0.5) 45%, transparent 80%);
-				mask-image: radial-gradient(56% 115% at 50% 134%, #000 0%, rgba(0,0,0,0.5) 45%, transparent 80%);
-			}
-
-			body.glow-near .page-bottom-glow {
-				opacity: 0.45;
-			}
-
-			:root[data-theme="dark"] .page-bottom-glow {
-				background: radial-gradient(
-					56% 115% at 50% 134%,
-					color-mix(in srgb, var(--color-accent) 38%, transparent) 0%,
-					color-mix(in srgb, var(--color-accent) 24%, transparent) 26%,
-					color-mix(in srgb, var(--color-accent) 12%, transparent) 50%,
-					color-mix(in srgb, var(--color-accent) 4%, transparent) 68%,
-					transparent 84%
-				);
-			}
-
-			:root[data-theme="dark"] body.glow-near .page-bottom-glow {
-				opacity: 0.58;
-			}
-
-			@media (prefers-reduced-motion: reduce) {
-				.page-bottom-glow {
-					transition: none;
-				}
-			}
 		</style>
-
-		<script>
-			// Reveal the bottom glow only when the cursor is near the *footer itself*.
-			// Tracking the footer element (rather than the viewport bottom) means the
-			// glow can't appear mid-page just because the cursor sits low on screen —
-			// the footer has to actually be in view (i.e. you're near the page end) and
-			// the cursor has to come down to it.
-			(() => {
-				const NEAR = 170; // px above the footer the cursor must reach
-				let cursorY = -1;
-
-				const shouldGlow = () => {
-					const footer = document.querySelector("footer");
-					if (!footer || cursorY < 0) return false;
-					const r = footer.getBoundingClientRect();
-					// Footer must be on screen (you're at/near the bottom of the page)…
-					if (r.top >= window.innerHeight) return false;
-					// …and the cursor must be near (or over) the footer.
-					return cursorY >= r.top - NEAR;
-				};
-
-				const apply = () => {
-					document.body.classList.toggle("glow-near", shouldGlow());
-				};
-
-				window.addEventListener(
-					"pointermove",
-					(e) => {
-						cursorY = e.clientY;
-						apply();
-					},
-					{ passive: true },
-				);
-				window.addEventListener("scroll", apply, { passive: true });
-				window.addEventListener("resize", apply, { passive: true });
-				apply();
-			})();
-		</script>
 
 		<script>
 			// Give every marker highlight (.hl-hover, the home "Howdy!") its own random tilt. Wide labels

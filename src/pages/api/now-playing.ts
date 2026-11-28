@@ -7,7 +7,7 @@ import type { APIRoute } from "astro";
 // README: "anything in client-side JS is public — viewers can read your
 // API_SECRET in the page source." So we never call it from the browser. This
 // route runs on the server, reads the secret from a server-only env var, and
-// returns ONLY the minimal now-playing fields the footer needs — the secret and
+// returns ONLY the minimal now-playing fields the site needs — the secret and
 // everything else stay on the server.
 
 export const prerender = false;
@@ -16,6 +16,7 @@ const MUSIC_API_URL = "https://music-thing.lawson-hart.workers.dev/";
 
 type WorkerTrack = {
 	title?: string;
+	durationMs?: number | null;
 	artists?: string[];
 	album?: string | null;
 	albumArt?: string | null;
@@ -54,8 +55,7 @@ function json(body: unknown, status = 200): Response {
 	});
 }
 
-// Treat anything that isn't actively "playing" as idle: the footer only glows /
-// animates while a song is really playing, matching the old behaviour.
+// Last.fm also returns the most recent track when playback has stopped.
 const idle = () => json({ status: "idle", currentTrack: null });
 
 export const GET: APIRoute = async () => {
@@ -81,7 +81,7 @@ export const GET: APIRoute = async () => {
 
 		if (!playing || !track) return idle();
 
-		// Album-art palette → footer accents. Sanitized to hex; nulls let the CSS
+		// Album-art palette → now-playing accents. Sanitized to hex; nulls let the CSS
 		// fall back to the site's own accent vars.
 		const colors = {
 			dominant: safeHex(data.colors?.dominant?.hex),
@@ -95,6 +95,12 @@ export const GET: APIRoute = async () => {
 			status: "playing",
 			currentTrack: {
 				track: track.title ?? "",
+				durationMs:
+					typeof track.durationMs === "number" &&
+					Number.isFinite(track.durationMs) &&
+					track.durationMs > 0
+						? track.durationMs
+						: null,
 				artist: Array.isArray(track.artists) ? track.artists.join(", ") : "",
 				albumArt: track.albumArt ?? "",
 				album: track.album ?? "",

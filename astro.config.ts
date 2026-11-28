@@ -60,7 +60,7 @@ export default defineConfig({
 	// don't use it, so disable it.
 	devToolbar: { enabled: false },
 	// Prerender in Node, not workerd: the OG image route uses the native
-	// `@resvg/resvg-js` binary and about.astro reads the filesystem.
+	// `@resvg/resvg-js` binary.
 	// `passthrough` keeps images unprocessed, matching the `noop` service below.
 	adapter: cloudflare({ prerenderEnvironment: "node", imageService: "passthrough" }),
 	env: {
@@ -99,6 +99,8 @@ export default defineConfig({
 					"linkedin",
 					"lock",
 					"monitor",
+					"white-balance-sunny",
+					"weather-night",
 					"palette",
 					"puzzle-outline",
 					"cellphone",

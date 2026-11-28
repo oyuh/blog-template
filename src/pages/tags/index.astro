@@ -25,12 +25,10 @@ const meta = {
 
 <PageLayout meta={meta}>
 	<div data-pagefind-ignore="all">
-		<div class="mb-10 space-y-3">
+		<header class="list-head">
 			<h1 class="title text-3xl">Tags</h1>
-			<p class="max-w-2xl text-base text-global-text/80 dark:text-global-text/70">
-				Every topic I write about, and the posts filed under it.
-			</p>
-		</div>
+			<p>Every topic I write about, and the posts filed under it.</p>
+		</header>
 		<div class="index-groups">
 			{
 				tagGroups.map(({ tag, count, posts }) => (
@@ -38,13 +36,13 @@ const meta = {
 						<div class="index-group__head">
 							<h2 class="index-group__title">
 								<a class="index-group__name" data-astro-prefetch href={`/tags/${tag}/`}>
-									<span class="hl-hover">#{tag}</span>
+									#{tag}
 								</a>
 								<span class="index-group__count">{count}</span>
 							</h2>
 							{count > SHOWN && (
-								<a class="index-group__all underline-hover" data-astro-prefetch href={`/tags/${tag}/`}>
-									View all →
+								<a class="index-group__all" data-astro-prefetch href={`/tags/${tag}/`}>
+									all {count}
 								</a>
 							)}
 						</div>

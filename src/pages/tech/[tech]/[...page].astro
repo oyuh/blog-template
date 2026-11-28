@@ -45,13 +45,13 @@ const meta = {
 const paginationProps = {
 	...(page.url.prev && {
 		prevUrl: {
-			text: "← Previous",
+			text: "← newer",
 			url: page.url.prev,
 		},
 	}),
 	...(page.url.next && {
 		nextUrl: {
-			text: "Next →",
+			text: "older →",
 			url: page.url.next,
 		},
 	}),
@@ -60,12 +60,13 @@ const paginationProps = {
 
 <PageLayout meta={meta}>
 	<div data-pagefind-ignore="all">
-		<div class="mb-8 flex items-center">
-			<h1 class="sr-only">Posts that use {techName}</h1>
-			<a class="title text-accent underline-hover" href="/tech/"><span class="sr-only">All {" "}</span>Tech</a>
-			<span aria-hidden="true" class="ms-2 me-3 text-xl">→</span>
-			<span aria-hidden="true" class="text-xl">{techName}</span>
-		</div>
+		<header class="list-head">
+			<h1 class="title text-3xl">
+				<a href="/tech/">tech</a><span class="list-head__slash" aria-hidden="true">/</span
+				><span class="sr-only">Posts that use</span>{techName}
+			</h1>
+			<p>{page.total} {page.total === 1 ? "post" : "posts"}, newest first.</p>
+		</header>
 		<section aria-labelledby={`tech-${techName}`}>
 			<h2 id={`tech-${techName}`} class="sr-only">Post List</h2>
 			<ul>

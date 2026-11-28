@@ -1,57 +1,238 @@
 ---
-// A casual "collage" of social/link buttons for the hero. GitHub, LinkedIn,
-// Discord and the About link are the large ones; the rest are smaller. Order and
-// tilt are randomised on the client each load (see the script) for a hand-placed feel.
-import { Icon } from "astro-icon/components";
-
-type Social = {
-	name: string;
-	label: string;
-	href: string;
-	size: "lg" | "sm";
-	internal?: boolean;
-};
-
-const socials: Social[] = [
-	{ name: "mdi:github", label: "GitHub (@oyuh)", href: "https://github.com/oyuh/", size: "lg" },
-	{ name: "mdi:linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/lawson-hart/", size: "lg" },
-	{ name: "mdi:discord", label: "Discord", href: "https://discordapp.com/users/527167786200465418", size: "lg" },
-	{ name: "mdi:account-circle", label: "About me", href: "/about/", size: "lg", internal: true },
-	{ name: "mdi:twitter", label: "Twitter/X", href: "https://x.com/sumboutlaw/", size: "sm" },
-	{ name: "mdi:instagram", label: "Instagram", href: "https://www.instagram.com/lawsonwtf/", size: "sm" },
-	{ name: "mdi:email", label: "Email", href: "mailto:me@lawsonhart.me", size: "sm" },
-	{ name: "mdi:coffee", label: "Buy Me A Coffee", href: "https://www.buymeacoffee.com/lawsonhart", size: "sm" },
-	{ name: "simple-icons:kofi", label: "Ko-fi", href: "https://ko-fi.com/lawsonhart", size: "sm" },
+// Social links as small ASCII "stars" drifting around the hero text. Each glyph grid is
+// the brand icon (mdi / simple-icons) rendered at 18x10 cells, alpha mapped to
+// " .:-=+*#%@". Generated once and kept here so nothing rasterizes at runtime.
+// x/y place each star against the hero text box (x as a share of its width, y
+// from its top); mx/my are the narrow-screen spots, all above the text.
+const stars = [
+	{
+		label: "GitHub",
+		href: "https://github.com/oyuh/",
+		x: "2%",
+		y: "-9rem",
+		mx: "0%",
+		my: "-13rem",
+		art: `       .::.
+    -*%@@@@%*-
+  .#@*#%%%%#*@#.
+ .%@%  .  .  %@%.
+ =@@-        -@@=
+ =@@=        =@@=
+ .%@*+-.  .-+@@%.
+  :**++.  :@@@#.
+    -+*.  .%*-`,
+	},
+	{
+		label: "LinkedIn",
+		href: "https://www.linkedin.com/in/lawson-hart/",
+		x: "79%",
+		y: "-11.5rem",
+		mx: "78%",
+		my: "-13rem",
+		art: `
+  -*###********-
+  #@-:%@@@@@@@@#
+  #@+=%@@@@@@@@#
+  #@--%*:--:-#@#
+  #@. #+ .#+ :@#
+  #@. #+ -@# .@#
+  #@=-%#-+@%-=@#
+  -*######*###*-`,
+	},
+	{
+		label: "Discord",
+		href: "https://discordapp.com/users/527167786200465418",
+		x: "106%",
+		y: "-7rem",
+		mx: "10%",
+		my: "-8rem",
+		art: ` .=++++++++++++=.
+ =@@@@@@@@@@@@@@=
+ +@@@%######%@@@+
+ +@@%.      .%@@+
+ +@@- .+..+. -@@+
+ +@@  :+..+:  @@+
+ +@@#=+####+=#@@+
+ =@@@@@@@@@@@@@@+
+ .+**********=%@+
+              .==`,
+	},
+	{
+		label: "Email",
+		href: "mailto:me@lawsonhart.me",
+		x: "124%",
+		y: "-2.5rem",
+		mx: "36%",
+		my: "-8rem",
+		art: `
+  :------------:
+ =@*%@@@@@@@@%*@=
+ +@=-=*%@@%*=-=@+
+ +@@@#=-==-=*@@@+
+ +@@@@@%**%@@@@@+
+ +@@@@@@@@@@@@@@+
+ =@@@@@@@@@@@@@@=
+  :------------:`,
+	},
+	{
+		label: "X",
+		href: "https://x.com/sumboutlaw/",
+		x: "53%",
+		y: "-8.5rem",
+		mx: "52%",
+		my: "-13rem",
+		art: `:%%**%:       -#=
+ .#= -%-    .+*:
+  .*+ .#+  -#=
+    +#. ****:
+     -#: =@:
+      -@= -#-
+     =#-** .#+
+   :*+.  +#. **.
+  +#-     -#- =#:
+:#+.       :%*+%%:`,
+	},
+	{
+		label: "Instagram",
+		href: "https://www.instagram.com/lawsonwtf/",
+		x: "27%",
+		y: "-12rem",
+		mx: "26%",
+		my: "-13rem",
+		art: `    .::::::::.
+  -#****++****#-
+ :@=.   ..  ++=@:
+ +@   +#**#+-: @+
+ +@  +%:  :%+  @+
+ +@  +%:  :%+  @+
+ +@   +#**#+   @+
+ :@=.   ..   .=@:
+  -#**********#-
+    .:------:.`,
+	},
+	{
+		label: "Buy Me a Coffee",
+		href: "https://www.buymeacoffee.com/lawsonhart",
+		x: "108%",
+		y: "2rem",
+		mx: "62%",
+		my: "-8rem",
+		art: `
+   *************:
+   @@@@@@@@@@+.@+
+   @@@@@@@@@@#*%-
+   @@@@@@@@@@*-.
+   %@@@@@@@@@=
+   -#%%%%%%%+
+ .:.:------:.::
+ -*************`,
+	},
+	{
+		label: "Ko-fi",
+		href: "https://ko-fi.com/lawsonhart",
+		x: "126%",
+		y: "6rem",
+		mx: "84%",
+		my: "-8rem",
+		art: `
+ -*************+:
++%-::::.::...--=%=
+@+ :#%#*%%*. @* +@
+@+ +@@@@@@@- +-.##
+## .*@@@@@= .++#*.
+-@-  :+*=.  *%:.
+ -%*:....:=#*.
+  .=******+:`,
+	},
 ];
-
-// Shuffle order + assign a tilt at render time so the collage is scattered the
-// instant it paints (no deferred-script "pop"). Wider range (±4–10°) than the cards.
-const collageTilt = () => {
-	const sign = Math.random() < 0.5 ? -1 : 1;
-	return Math.round(sign * (4 + Math.random() * 6) * 100) / 100;
-};
-const arranged = [...socials]
-	.sort(() => Math.random() - 0.5)
-	.map((s) => ({ ...s, tilt: collageTilt() }));
 ---
 
-<div class="hero-collage" aria-label="Links">
-	{
-		arranged.map((s) => (
-			<a
-				class:list={["hero-collage__item", `is-${s.size}`]}
-				style={`--tilt:${s.tilt}deg`}
-				href={s.href}
-				aria-label={s.label}
-				title={s.label}
-				{...(s.internal ? {} : { target: "_blank", rel: "noreferrer" })}
-			>
-				<Icon name={s.name} class="hero-collage__icon" aria-hidden="true" />
-			</a>
-		))
+<nav class="sky-links" aria-label="Social and contact links">
+	<ul role="list">
+		{
+			stars.map(({ label, href, x, y, mx, my, art }, i) => (
+				<li
+					style={`--x:${x};--y:${y};--mx:${mx};--my:${my};--drift:${23 + ((i * 7) % 17)}s;--delay:-${i * 3}s`}
+				>
+					<a href={href} aria-label={label} title={label}>
+						<pre aria-hidden="true">{art}</pre>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</nav>
+
+<style>
+	/* Sits on the hero text box; only the stars themselves take the pointer. */
+	.sky-links {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
 	}
-</div>
 
-{/* Styles for .hero-collage* live in src/styles/global.css (head CSS) so the icon
-    buttons are sized on first paint and never reflow the hero when their CSS loads. */}
+	.sky-links li {
+		position: absolute;
+		left: var(--x);
+		top: var(--y);
+	}
 
+	@media (max-width: 899px) {
+		.sky-links li {
+			left: var(--mx);
+			top: var(--my);
+		}
+	}
+
+	.sky-links a {
+		display: block;
+		padding: 0.2rem;
+		color: var(--color-muted-text);
+		opacity: 0.45;
+		pointer-events: auto;
+	}
+
+	.sky-links pre {
+		margin: 0;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 6px;
+		line-height: 1;
+	}
+
+	@media (max-width: 899px) {
+		.sky-links pre {
+			font-size: 5px;
+		}
+	}
+
+	.sky-links a:hover,
+	.sky-links a:focus-visible {
+		color: var(--color-nav-accent);
+		opacity: 1;
+	}
+
+	.sky-links a:focus-visible {
+		outline: 2px solid var(--color-nav-accent);
+		outline-offset: 2px;
+	}
+
+	/* Slow, out-of-step bobbing, like big stars in drifting air. */
+	@media (prefers-reduced-motion: no-preference) {
+		.sky-links li {
+			animation: star-drift var(--drift) ease-in-out var(--delay) infinite alternate;
+		}
+
+		.sky-links a {
+			transition: color 0.2s ease, opacity 0.2s ease;
+		}
+	}
+
+	@keyframes star-drift {
+		from {
+			translate: -0.35rem -0.25rem;
+		}
+		to {
+			translate: 0.35rem 0.3rem;
+		}
+	}
+</style>
