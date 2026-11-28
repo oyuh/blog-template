@@ -13,6 +13,14 @@
 	order: -1;
 }
 
+.site-search__panel {
+	display: contents;
+}
+
+.site-search__scrim {
+	display: none;
+}
+
 .site-search__bar {
 	order: 3;
 	display: flex;
@@ -170,6 +178,110 @@
 	font-size: 0.8125rem;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/* Phones: the bar and drop become one drawer that slides down from the top,
+   over a dimmed page. Top, not bottom, so the on-screen keyboard never covers
+   the input. The bar and drop stay rendered while it slides out. */
+@media (max-width: 767px) {
+	.site-search__panel {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 90;
+		display: flex;
+		flex-direction: column;
+		max-height: 85dvh;
+		padding: max(0.5rem, env(safe-area-inset-top)) 1rem 0.75rem;
+		border-bottom: 1px solid var(--panel-rule-strong);
+		background: var(--color-global-bg);
+		translate: 0 -100%;
+		visibility: hidden;
+		transition:
+			translate 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+			visibility 0s 0.35s;
+	}
+
+	#site-header[data-searching] .site-search__panel {
+		translate: 0 0;
+		visibility: visible;
+		transition: translate 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+	}
+
+	.site-search .site-search__panel .site-search__bar[hidden] {
+		display: flex !important;
+	}
+
+	.site-search .site-search__panel .site-search__drop[hidden] {
+		display: block !important;
+	}
+
+	/* order: the desktop nav places the bar after "home"; in the drawer it leads. */
+	.site-search__bar {
+		flex: none;
+		order: 0;
+	}
+
+	.site-search__field {
+		flex: 1;
+		min-width: 0;
+		padding-inline: 0;
+	}
+
+	/* 16px stops iOS from zooming the page when the input takes focus. */
+	.site-search__input {
+		width: 100%;
+		font-size: 1rem;
+	}
+
+	/* min-height: 0 lets the drop scroll inside the 85dvh drawer. */
+	.site-search__drop {
+		position: static;
+		width: auto;
+		min-height: 0;
+		max-height: none;
+		margin: 0;
+		padding: 0.25rem 0 0;
+		background: none;
+	}
+
+	.site-search__scrim {
+		position: fixed;
+		inset: 0;
+		z-index: 89;
+		display: block;
+		background: rgb(0 0 0 / 0.55);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.35s ease;
+	}
+
+	#site-header[data-searching] .site-search__scrim {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	html:has(#site-header[data-searching]) {
+		overflow: hidden;
+	}
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+	.site-search__panel,
+	#site-header[data-searching] .site-search__panel {
+		translate: none;
+	}
+
+	.site-search__panel {
+		opacity: 0;
+		transition:
+			opacity 0.15s ease,
+			visibility 0s 0.15s;
+	}
+
+	#site-header[data-searching] .site-search__panel {
+		opacity: 1;
+		transition: opacity 0.15s ease;
+	}
 }
 
 /* Pagefind highlight marks: an accent underline, no fill. */

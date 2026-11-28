@@ -1,16 +1,16 @@
-import PTMono from "@fontsource/pt-mono/files/pt-mono-latin-400-normal.woff";
+import SyneMono from "@fontsource/syne-mono/files/syne-mono-latin-400-normal.woff";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
 
 // Social cards in the site's voice: the dark page, a faint ASCII starfield like
 // the header sky, a small corner label, and the title anchored low-left like the
-// home hero. PT Mono only; satori can't read the serif's woff2 files.
+// home hero. Syne Mono only; satori can't read the serif's woff2 files.
 // Colors are the dark theme's tokens from global.css, converted to hex.
 const COLOR = {
 	bg: "#1e1f21",
 	text: "#ebeff4",
 	muted: "#aeb1b5",
-	accent: "#95bfdd",
+	accent: "#3580ac",
 	sky: "#296086",
 	star: "#dfe6ee",
 	square: "#3580ac",
@@ -134,7 +134,7 @@ function markup(card: OgCard): Node {
 			position: "relative",
 			background: COLOR.bg,
 			color: COLOR.text,
-			fontFamily: "PT Mono",
+			fontFamily: "Syne Mono",
 		},
 		starfield(card.seed),
 		card.mark &&
@@ -188,7 +188,7 @@ export async function renderOgPng(card: OgCard): Promise<Response> {
 	const svg = await satori(markup(card) as unknown as Parameters<typeof satori>[0], {
 		width: WIDTH,
 		height: HEIGHT,
-		fonts: [{ data: Buffer.from(PTMono), name: "PT Mono", style: "normal", weight: 400 }],
+		fonts: [{ data: Buffer.from(SyneMono), name: "Syne Mono", style: "normal", weight: 400 }],
 	});
 	const png = new Uint8Array(new Resvg(svg).render().asPng());
 	return new Response(png, {

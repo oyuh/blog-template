@@ -171,8 +171,10 @@ const chartData = computed(() => {
 				label: s.name,
 				data: s.data.map((p) => ({ x: Number(p.x), y: p.y })),
 				backgroundColor: resolveColor(s.color),
-				pointRadius: 4,
-				pointHoverRadius: 6,
+				hoverBackgroundColor: resolveColor(s.color),
+				pointStyle: "rect",
+				pointRadius: 3.5,
+				pointHoverRadius: 5,
 			})),
 		};
 	}
@@ -184,8 +186,11 @@ const chartData = computed(() => {
 				label: s.name,
 				data: rows.value.map((r) => (typeof r[s.name] === "number" ? (r[s.name] as number) : null)),
 				backgroundColor: resolveColor(s.color),
-				borderRadius: 4,
-				maxBarThickness: 56,
+				hoverBackgroundColor: resolveColor(s.color),
+				borderRadius: 0,
+				maxBarThickness: 32,
+				categoryPercentage: 0.7,
+				barPercentage: 0.85,
 				...(stacked.value ? { stack: "stack" } : {}),
 			})),
 		};
@@ -225,13 +230,16 @@ const chartData = computed(() => {
 			label: s.name,
 			data: rows.value.map((r) => (typeof r[s.name] === "number" ? (r[s.name] as number) : null)),
 			borderColor: color,
-			backgroundColor: area ? withAlpha(s.color, st ? 35 : 14) : color,
-			borderWidth: 2,
-			tension: props.smooth ? 0.4 : 0,
+			backgroundColor: area ? withAlpha(s.color, st ? 28 : 10) : color,
+			borderWidth: 1.5,
+			tension: props.smooth ? 0.3 : 0,
 			spanGaps: true,
+			pointStyle: "rect",
 			pointRadius: area ? 0 : dotsVisible.value ? 2.5 : 0,
 			pointHoverRadius: 4,
 			pointBackgroundColor: color,
+			pointHoverBackgroundColor: color,
+			pointBorderWidth: 0,
 			fill: area ? (st ? (i === 0 ? "origin" : "-1") : "origin") : false,
 			order: 1,
 		});
@@ -244,12 +252,18 @@ const chartOptions = computed(() => {
 	themeKey.value; // dependency
 	const isScatter = chartType.value === "scatter";
 	const stackAxes = (chartType.value === "bar" || chartType.value === "area") && stacked.value;
-	const tickFont = { size: 11, family: '"PT Mono", monospace' };
+	const family = cssVarValue("--font-mono") || "monospace";
+	const tickFont = { size: 11, family };
 	const text = resolveColor("var(--color-global-text)");
+	const muted = resolveColor("var(--color-muted-text)");
+	const axisTitle = (label?: string) =>
+		label ? { display: true, text: label, color: muted, font: tickFont } : { display: false };
+	const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 	return {
 		responsive: true,
 		maintainAspectRatio: false,
+		animation: reduced ? false : { duration: 250 },
 		interaction: {
 			mode: isScatter ? "nearest" : "index",
 			intersect: false,
@@ -258,30 +272,41 @@ const chartOptions = computed(() => {
 			x: {
 				type: isScatter ? "linear" : "category",
 				stacked: stackAxes,
-				ticks: { font: tickFont, ...(isScatter ? { callback: (v: number) => formatNumber(Number(v)) } : {}) },
+				border: { color: gridColor.value },
+				ticks: {
+					color: muted,
+					font: tickFont,
+					...(isScatter ? { callback: (v: number) => formatNumber(Number(v)) } : {}),
+				},
 				grid: { display: false },
-				title: props.xLabel ? { display: true, text: props.xLabel, font: tickFont } : { display: false },
+				title: axisTitle(props.xLabel),
 			},
 			y: {
 				type: "linear",
 				stacked: stackAxes,
-				ticks: { font: tickFont, callback: (v: number) => formatNumber(Number(v)) },
-				grid: { color: gridColor.value },
-				title: props.yLabel ? { display: true, text: props.yLabel, font: tickFont } : { display: false },
+				border: { display: false, dash: [2, 4] },
+				ticks: { color: muted, font: tickFont, padding: 8, callback: (v: number) => formatNumber(Number(v)) },
+				grid: { color: gridColor.value, tickLength: 0 },
+				title: axisTitle(props.yLabel),
 			},
 		},
 		plugins: {
 			legend: { display: false },
 			tooltip: {
-				backgroundColor: resolveColor("var(--color-global-bg)"),
-				borderColor: gridColor.value,
-				borderWidth: 1,
-				titleColor: text,
+				// Same surface as the site tooltip (.marker-tip): darker than the page, square.
+				backgroundColor: `color-mix(in srgb, ${resolveColor("var(--color-global-bg)")} 80%, black)`,
+				titleColor: muted,
 				bodyColor: text,
-				titleFont: { family: '"PT Mono", monospace', size: 12, weight: 400 },
-				bodyFont: { family: '"PT Mono", monospace', size: 13 },
-				padding: 10,
-				cornerRadius: 3,
+				titleFont: { family, size: 11, weight: 400 },
+				bodyFont: { family, size: 12 },
+				padding: { x: 10, y: 8 },
+				cornerRadius: 0,
+				caretSize: 0,
+				boxWidth: 8,
+				boxHeight: 8,
+				boxPadding: 4,
+				usePointStyle: false,
+				animation: { duration: 100 },
 				filter: (item: { dataset: { label?: string } }) =>
 					!String(item.dataset.label ?? "").startsWith("__"),
 				callbacks: {

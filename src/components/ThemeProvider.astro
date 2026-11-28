@@ -13,17 +13,42 @@
 			return "system";
 		};
 
-		function applyPreference(preference, animate = false) {
+		// `origin` is the viewport point the new theme grows from (the toggle).
+		function applyPreference(preference, origin) {
 			root.dataset.themePreference = preference;
 			const theme = preference === "system" ? (systemLight.matches ? "light" : "dark") : preference;
 			if (root.dataset.theme === theme) return;
 
 			const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-			if (animate && !reducedMotion && typeof document.startViewTransition === "function") {
+			if (origin && !reducedMotion && typeof document.startViewTransition === "function") {
 				root.classList.add("theme-vt");
 				const transition = document.startViewTransition(() => {
 					if (root.dataset.themePreference === preference) root.dataset.theme = theme;
 				});
+				// A circle from the toggle out to the farthest corner of the viewport.
+				const radius = Math.hypot(
+					Math.max(origin.x, innerWidth - origin.x),
+					Math.max(origin.y, innerHeight - origin.y),
+				);
+				transition.ready
+					.then(() =>
+						root.animate(
+							{
+								clipPath: [
+									`circle(0px at ${origin.x}px ${origin.y}px)`,
+									`circle(${radius}px at ${origin.x}px ${origin.y}px)`,
+								],
+							},
+							{
+								duration: 450,
+								easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+								pseudoElement: "::view-transition-new(root)",
+							},
+						),
+					)
+					.catch(() => {
+						// The transition was skipped (a second click); the theme still applies.
+					});
 				transition.finished.finally(() => root.classList.remove("theme-vt"));
 			} else {
 				root.dataset.theme = theme;
@@ -41,7 +66,7 @@
 			} catch {
 				// Apply the choice for this page even if it cannot be saved.
 			}
-			applyPreference(preference, true);
+			applyPreference(preference, detail.origin ?? { x: innerWidth / 2, y: 0 });
 		});
 
 		systemLight.addEventListener("change", () => {

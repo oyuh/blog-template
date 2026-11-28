@@ -12,7 +12,7 @@
         "@astrojs/sitemap": "3.7.6",
         "@astrojs/vue": "^7.1.6",
         "@fontsource-variable/andada-pro": "^5.3.0",
-        "@fontsource/pt-mono": "^5.3.0",
+        "@fontsource/syne-mono": "^5.3.0",
         "@iconify/vue": "^5.0.5",
         "@libsql/client": "^0.17.4",
         "@tailwindcss/vite": "4.3.5",
@@ -370,7 +370,7 @@
 
     "@fontsource-variable/andada-pro": ["@fontsource-variable/andada-pro@5.3.0", "", {}, "sha512-Dnl1rPrFwuyCgO3g95DRxMRyKAYjHNDewLyEN8acZcEK/yYIybdDtC4p3i0J71r9VzAYI7NqXqSbP+Tuh7JVyQ=="],
 
-    "@fontsource/pt-mono": ["@fontsource/pt-mono@5.3.0", "", {}, "sha512-AKXUTYCdv53jAJyzk3AEns6PdOvL3u+AD9Y4Ms6BFFRC7WCqYOvywujYT3gs00sMBIPs/J8iY7SQljk3wRfovw=="],
+    "@fontsource/syne-mono": ["@fontsource/syne-mono@5.3.0", "", {}, "sha512-2kxuhmZ4+93IFSeS8jqTQ3QYG6z0gDWKAlJ4pU1/gm/ZzYCLyHwviYYu45+1fqsILDDrfvHEKERyWItkY89tag=="],
 
     "@iconify-json/mdi": ["@iconify-json/mdi@1.2.3", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-O3cLwbDOK7NNDf2ihaQOH5F9JglnulNDFV7WprU2dSoZu3h3cWH//h74uQAB87brHmvFVxIOkuBX2sZSzYhScg=="],
 

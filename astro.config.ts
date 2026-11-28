@@ -99,8 +99,6 @@ export default defineConfig({
 					"linkedin",
 					"lock",
 					"monitor",
-					"white-balance-sunny",
-					"weather-night",
 					"palette",
 					"puzzle-outline",
 					"cellphone",

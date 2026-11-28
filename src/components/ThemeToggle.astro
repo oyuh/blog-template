@@ -1,28 +1,32 @@
----
-import { Icon } from "astro-icon/components";
----
-
 <theme-toggle class="inline-flex items-center">
 	<span class="slash-divider" aria-hidden="true">/</span>
 	<button type="button" class="header-link" aria-label="Theme: system. Switch to light.">
-		<Icon name="mdi:monitor" class="theme-icon" data-mode="system" aria-hidden="true" />
-		<Icon name="mdi:white-balance-sunny" class="theme-icon" data-mode="light" aria-hidden="true" />
-		<Icon name="mdi:weather-night" class="theme-icon" data-mode="dark" aria-hidden="true" />
+		{/* All three words share one grid cell, so the button keeps the widest
+		    word's width and the nav never shifts when the mode changes. */}
+		<span class="theme-words" aria-hidden="true">
+			<span data-mode="system">system</span>
+			<span data-mode="light">light</span>
+			<span data-mode="dark">dark</span>
+		</span>
 	</button>
 </theme-toggle>
 
 <style>
-	.theme-icon {
-		display: none;
-		width: 0.9rem;
-		height: 0.9rem;
+	.theme-words {
+		display: inline-grid;
+	}
+
+	.theme-words > span {
+		grid-area: 1 / 1;
+		text-align: center;
+		visibility: hidden;
 	}
 
 	:global(html:not([data-theme-preference])) [data-mode="system"],
 	:global(html[data-theme-preference="system"]) [data-mode="system"],
 	:global(html[data-theme-preference="light"]) [data-mode="light"],
 	:global(html[data-theme-preference="dark"]) [data-mode="dark"] {
-		display: block;
+		visibility: visible;
 	}
 </style>
 
@@ -51,7 +55,10 @@ import { Icon } from "astro-icon/components";
 			attributeFilter: ["data-theme-preference"],
 		});
 		toggle.addEventListener("click", () => {
-			document.dispatchEvent(new CustomEvent("theme-change", { detail: { theme: nextMode() } }));
+			// The new theme grows out from the middle of the word (ThemeProvider).
+			const box = toggle.getBoundingClientRect();
+			const origin = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+			document.dispatchEvent(new CustomEvent("theme-change", { detail: { theme: nextMode(), origin } }));
 		});
 	}
 </script>

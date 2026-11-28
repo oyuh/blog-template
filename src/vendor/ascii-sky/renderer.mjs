@@ -774,11 +774,12 @@ var skyCells = ({
 var WIND_LIFE = 0.45;
 var GLOW_LIFE = 0.7;
 var SPRING = 2.6;
-var DRAG = 0.55;
-var MOST_SPEED = 900;
+// Local tuning: the pointer wake is calmer than upstream (0.55 / 900 / 1400 / 28).
+var DRAG = 0.3;
+var MOST_SPEED = 550;
 var MOST_PUSH = 70;
-var BRIGHT_SPEED = 1400;
-var REACH2 = 28;
+var BRIGHT_SPEED = 3200;
+var REACH2 = 22;
 var SHORTEST_GAP_MS = 8;
 var MS_PER_SECOND = 1e3;
 var GUST = { reach: 128, life: 0.8, band: 11, speed: 320, glow: 0.45, lanes: 9 };

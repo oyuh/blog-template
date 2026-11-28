@@ -39,6 +39,12 @@ const groups = [
 	</button>
 	<span class="slash-divider site-search__open" aria-hidden="true">/</span>
 
+	{/* Phones only: a dimmed page behind the drawer; tapping it closes search. */}
+	<div class="site-search__scrim" data-scrim aria-hidden="true"></div>
+
+	{/* `display: contents` on desktop, so the bar and drop sit in the nav as before.
+	    On phones it is the drawer that slides down from the top (search.css). */}
+	<div class="site-search__panel">
 	<div class="site-search__bar" id="site-search-bar" role="search" data-bar hidden>
 		<label class="site-search__field">
 			<span class="site-search__prompt" aria-hidden="true">›</span>
@@ -104,10 +110,13 @@ const groups = [
 			<div data-list></div>
 		</div>
 	</div>
+	</div>
 </site-search>
 
 <script>
 	const MAX_RESULTS = 6;
+	// Matches the drawer breakpoint in search.css.
+	const PHONE = window.matchMedia("(max-width: 767px)");
 	const DEV = import.meta.env.DEV;
 	const PAGEFIND_PATH = import.meta.env.BASE_URL.replace(/\/$/, "") + "/pagefind/pagefind.js";
 
@@ -140,10 +149,12 @@ const groups = [
 		#debounce = 0;
 		#token = 0;
 		#controller = new AbortController();
+		#inert: HTMLElement[] = [];
 
 		connectedCallback() {
 			const signal = this.#controller.signal;
 			this.#open?.addEventListener("click", () => this.open(), { signal });
+			this.querySelector("[data-scrim]")?.addEventListener("click", () => this.close(true), { signal });
 			this.querySelector("[data-close]")?.addEventListener("click", () => this.close(true), {
 				signal,
 			});
@@ -181,6 +192,14 @@ const groups = [
 			this.#header?.setAttribute("data-searching", "");
 			this.#bar.hidden = false;
 			this.#open?.setAttribute("aria-expanded", "true");
+			// The drawer covers the page on phones, so keep focus and taps out of it.
+			if (PHONE.matches) {
+				this.#inert = [...document.body.children].filter(
+					(el): el is HTMLElement => el instanceof HTMLElement && !el.contains(this) && !el.inert,
+				);
+				for (const el of this.#inert) el.inert = true;
+				this.setFiltersOpen(true);
+			}
 			this.#input?.focus();
 			if (!DEV) void this.loadPagefind();
 			this.refresh();
@@ -192,6 +211,8 @@ const groups = [
 			this.#bar.hidden = true;
 			if (this.#drop) this.#drop.hidden = true;
 			this.#open?.setAttribute("aria-expanded", "false");
+			for (const el of this.#inert) el.inert = false;
+			this.#inert = [];
 			this.setFiltersOpen(false);
 			clearTimeout(this.#debounce);
 			this.#token++;

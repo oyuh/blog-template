@@ -186,22 +186,23 @@
 	--color-accent-dark: oklch(47.24% 0.1 238.12);
 	--color-accent-2: oklch(18% 0.012 256);
 	--color-quote: oklch(57.24% 0.1 238.12);
-	--color-nav-accent: #2e6184;
+	/* The favicon blue (#3580ac). Kept as its own token because 60-odd rules use it. */
+	--color-nav-accent: var(--color-accent);
 	--color-home-warm: #854619;
 	--color-muted-text: color-mix(in srgb, var(--color-global-text) 70%, var(--color-global-bg));
 
-	/* Categorical chart palette — anchored on the accent blue, kept at a
-	   restrained chroma so multi-series charts read as "site", not rainbow. */
-	--chart-1: oklch(57.24% 0.1 238.12); /* accent blue */
-	--chart-2: oklch(62% 0.11 195); /* teal */
-	--chart-3: oklch(56% 0.12 285); /* indigo / violet */
-	--chart-4: oklch(70% 0.12 70); /* amber */
-	--chart-5: oklch(62% 0.13 22); /* coral */
-	--chart-6: oklch(63% 0.1 150); /* green */
+	/* Chart series: the favicon blue first, then neutrals and the home warm, so
+	   charts read as part of the site instead of a rainbow. */
+	--chart-1: #3580ac;
+	--chart-2: color-mix(in srgb, var(--color-global-text) 55%, var(--color-global-bg));
+	--chart-3: var(--color-home-warm);
+	--chart-4: #8bb7d4;
+	--chart-5: color-mix(in srgb, var(--color-global-text) 30%, var(--color-global-bg));
+	--chart-6: #1f4f6e;
 }
 
 @theme static {
-	--font-mono: "PT Mono", ui-monospace, monospace;
+	--font-mono: "Syne Mono", ui-monospace, monospace;
 	--font-serif: "Andada Pro Variable", Georgia, serif;
 }
 
@@ -209,36 +210,26 @@ html,
 body {
 	font-family: var(--font-mono);
 	font-weight: 400;
+	/* JetBrains Mono draws `===`, `->` and `//` as ligatures; show the real characters. */
+	font-variant-ligatures: none;
 }
 
-/* Theme toggle transition: the new theme wipes down from the top. Scoped to
-   `html.theme-vt` (set by ThemeProvider) so it never affects page-nav transitions. */
-@media (prefers-reduced-motion: no-preference) {
-	html.theme-vt::view-transition-old(root),
-	html.theme-vt::view-transition-new(root) {
-		animation-duration: 0.45s;
-		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-	}
-
-	/* Old theme stays put underneath; the new one reveals over it. */
-	html.theme-vt::view-transition-old(root) {
-		animation-name: none;
-		z-index: 1;
-	}
-
-	html.theme-vt::view-transition-new(root) {
-		animation-name: theme-wipe-down;
-		z-index: 2;
-	}
+/* Theme toggle transition: the new theme grows in a circle from the toggle.
+   ThemeProvider runs the clip-path with WAAPI; this only drops the default
+   crossfade and keeps the old theme still underneath. Scoped to `html.theme-vt`
+   so it never affects page-nav transitions. */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
 }
 
-@keyframes theme-wipe-down {
-	from {
-		clip-path: inset(0 0 100% 0);
-	}
-	to {
-		clip-path: inset(0 0 0 0);
-	}
+html.theme-vt::view-transition-old(root) {
+	z-index: 1;
+}
+
+html.theme-vt::view-transition-new(root) {
+	z-index: 2;
 }
 
 /* Set code font */
@@ -275,16 +266,8 @@ samp {
 			--color-accent-dark: oklch(52% 0.1 238.12);
 			--color-accent-2: oklch(97% 0.006 250);
 			--color-quote: oklch(57.24% 0.1 238.12);
-			--color-nav-accent: #95bfdd;
 			--color-home-warm: #e4b681;
-
-			/* Lift lightness a touch so the palette stays legible on the dark surface */
-			--chart-1: oklch(64% 0.11 238.12);
-			--chart-2: oklch(70% 0.11 195);
-			--chart-3: oklch(66% 0.12 285);
-			--chart-4: oklch(77% 0.12 70);
-			--chart-5: oklch(70% 0.13 22);
-			--chart-6: oklch(72% 0.1 150);
+			--chart-6: #b9d3e5;
 		}
 	}
 
