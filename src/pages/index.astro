@@ -1,5 +1,6 @@
 ---
 import HeroSocials from "@/components/HeroSocials.astro";
+import Landscape from "@/components/layout/Landscape.astro";
 import PageLayout from "@/layouts/Base.astro";
 
 // The old L logo (public/logo-l.svg), rendered once as ASCII and kept as a faint
@@ -25,27 +26,39 @@ import L_MARK from "@/assets/l-mark.txt?raw";
 		</div>
 	</section>
 	<pre class="l-mark" aria-hidden="true">{L_MARK}</pre>
+	<div class="home-landscape"><Landscape variant="home" /></div>
 </PageLayout>
 
 <style>
-	/* Pinned to the lower right of the first screen, faint, like a dim constellation. */
+	/* Mountains over a lake along the bottom of the first screen, under the hero. */
+	.home-landscape {
+		--landscape-height: clamp(6rem, 24vh, 15rem);
+		position: absolute;
+		top: calc(100svh - var(--landscape-height));
+		right: 0;
+		left: 0;
+		z-index: -1;
+		height: var(--landscape-height);
+	}
+
+	/* Up in the open sky at the upper right, faint, like a dim constellation. */
 	.l-mark {
 		position: absolute;
-		top: calc(100svh - 10rem);
+		top: clamp(4.5rem, 13svh, 8rem);
 		right: clamp(1rem, 7vw, 7rem);
 		margin: 0;
 		color: var(--color-nav-accent);
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 6px;
 		line-height: 1;
-		opacity: 0.3;
+		opacity: 0.65;
 		pointer-events: none;
 		user-select: none;
 	}
 
 	@media (max-width: 767px) {
 		.l-mark {
-			top: calc(100svh - 7rem);
+			top: 4.5rem;
 			font-size: 4.5px;
 		}
 	}

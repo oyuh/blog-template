@@ -61,13 +61,14 @@ const isHome = pathname === "/";
 		pointer-events: none;
 	}
 
+	/* Fully faded before the home landscape (index.astro) starts, so the two never overlap. */
 	.header-home .header-sky {
 		opacity: 1;
 		mask-image: linear-gradient(
 			to bottom,
-			currentColor 40%,
-			color-mix(in srgb, currentColor 40%, transparent) 72%,
-			transparent
+			currentColor 35%,
+			color-mix(in srgb, currentColor 40%, transparent) 58%,
+			transparent 74%
 		);
 	}
 

@@ -79,8 +79,8 @@ const {
 			<main id="main" class:list={{ "main-centered": centerMain, "main-bottom": bottomContent }}>
 				<slot />
 			</main>
-			{showFooter && <Footer />}
 		</div>
+		{showFooter && <Footer />}
 
 		<script>
 			import { enhanceExternalLinks } from "@/utils/externalLinks";
